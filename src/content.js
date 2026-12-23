@@ -251,7 +251,7 @@ exports.projects = [
     what: "A complete sales system for an invented consumer goods company: route-to-market simulator, warehouse, a target engine where every level adds up exactly, incentives and a seven-tab dashboard.",
     facts: ["About 11M rows of simulated sales", "8 data checks gate every build"],
     video: "assets/media/fmcg-demo.mp4", poster: "assets/media/fmcg-poster.webp",
-    links: [["Open the dashboard", "https://zubayerojhor.github.io/bd-fmcg-sales-intelligence/"], ["Target method", "https://github.com/ZubayerOjhor/bd-fmcg-sales-intelligence/blob/main/docs/target_method.md"], ["Code", "https://github.com/ZubayerOjhor/bd-fmcg-sales-intelligence"]],
+    links: [["Open the dashboard", "https://zubayerojhor.me/bd-fmcg-sales-intelligence/"], ["Target method", "https://github.com/ZubayerOjhor/bd-fmcg-sales-intelligence/blob/main/docs/target_method.md"], ["Code", "https://github.com/ZubayerOjhor/bd-fmcg-sales-intelligence"]],
   },
   {
     name: "Analytics automation layer", kind: "Engineering, open source",
@@ -267,7 +267,7 @@ exports.projects = [
     what: "From central bank data: internet banking value grew 4.1x in three years against 1.8x for mobile money. I set out what a mobile money provider should do about it.",
     facts: ["60.6% of mobile money value is still cash in and cash out", "Internet banking customers doubled in a year"],
     video: "assets/media/payments-demo.mp4", poster: "assets/media/payments-poster.webp",
-    links: [["Explore the analysis", "https://zubayerojhor.github.io/bd-digital-payments/"], ["Strategy memo", "https://github.com/ZubayerOjhor/bd-digital-payments/blob/main/memo/strategy_memo.pdf"], ["Code", "https://github.com/ZubayerOjhor/bd-digital-payments"]],
+    links: [["Explore the analysis", "https://zubayerojhor.me/bd-digital-payments/"], ["Strategy memo", "https://github.com/ZubayerOjhor/bd-digital-payments/blob/main/memo/strategy_memo.pdf"], ["Code", "https://github.com/ZubayerOjhor/bd-digital-payments"]],
   },
   {
     more: true,
@@ -276,7 +276,7 @@ exports.projects = [
     what: "A scenario, not a forecast: if duty-free access ends around 2032 and nothing replaces it, 2025's EU sales would carry about EUR 2.3bn in duty. I compared six import markets to see where Bangladesh should compete next.",
     facts: ["EUR 0.8bn if GSP+ is secured", "6 import markets, 2015 to 2026"],
     video: "assets/media/apparel-demo.mp4", poster: "assets/media/apparel-poster.webp",
-    links: [["Explore the analysis", "https://zubayerojhor.github.io/bd-apparel-after-ldc/"], ["Strategy memo", "https://github.com/ZubayerOjhor/bd-apparel-after-ldc/blob/main/memo/strategy_memo.pdf"], ["Code", "https://github.com/ZubayerOjhor/bd-apparel-after-ldc"]],
+    links: [["Explore the analysis", "https://zubayerojhor.me/bd-apparel-after-ldc/"], ["Strategy memo", "https://github.com/ZubayerOjhor/bd-apparel-after-ldc/blob/main/memo/strategy_memo.pdf"], ["Code", "https://github.com/ZubayerOjhor/bd-apparel-after-ldc"]],
   },
   {
     more: true,
@@ -294,7 +294,7 @@ exports.projects = [
     what: "Day-one sales, a ten-year scenario, and why the publisher's shares barely moved. Refreshed every day by an automated job.",
     facts: ["Daily refresh by GitHub Actions"],
     poster: "assets/media/leonida-poster.jpg",
-    links: [["Read the story", "https://zubayerojhor.github.io/leonida-hype-index/"], ["Code", "https://github.com/ZubayerOjhor/leonida-hype-index"]],
+    links: [["Read the story", "https://zubayerojhor.me/leonida-hype-index/"], ["Code", "https://github.com/ZubayerOjhor/leonida-hype-index"]],
   },
 ];
 
