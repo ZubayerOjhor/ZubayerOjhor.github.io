@@ -253,8 +253,8 @@ ${Object.entries(COL).map(([id, c], i) => `<path d="M0 ${8 + i * 8}H1200" stroke
 <div class="sec-head"><h2>${e(R.title)}</h2>
 <p>${e(R.intro)}</p></div>
 <div class="res">${R.themes.map(theme).join("\n")}</div>
-<aside class="breadth"><div><h3>${e(R.breadth.title)}</h3><p>${e(R.breadth.text)} <a href="#projects">See the projects</a></p></div>
-<ul class="tags">${R.breadth.tags.map((t) => `<li>${e(t)}</li>`).join("")}</ul></aside>
+<aside class="breadth"><div class="breadth-head"><h3>${e(R.breadth.title)}</h3><p>${e(R.breadth.text)} <a href="#projects">See the independent projects</a></p></div>
+<ul class="earlier">${R.breadth.items.map((x) => `<li><span class="tag">${e(x.tag)}</span><p class="res-v">${e(x.v)}</p><h4>${e(x.t)}</h4><p class="res-d">${e(x.d)}</p></li>`).join("")}</ul></aside>
 </section>
 
 <div class="dark"><section class="wrap" id="cases">
@@ -320,12 +320,8 @@ ${mapList()}
 <div class="about-text">${C.about.body.map((p) => `<p>${e(p)}</p>`).join("")}</div>
 <h3 class="cv-h">Professional experience</h3>
 <ol class="path">${C.about.path.map(pathItem).join("")}</ol>
-<div class="cv-two">
-<div><h3 class="cv-h">Commercial results before CarryBee</h3>
-<dl class="before">${C.before.map(([v, t]) => `<div><dt>${e(v)}</dt><dd>${e(t)}</dd></div>`).join("")}</dl></div>
-<div><h3 class="cv-h">Education</h3>
-<ol class="path plain">${C.about.education.map(pathItem).join("")}</ol></div>
-</div>
+<h3 class="cv-h">Education</h3>
+<ol class="path plain">${C.about.education.map(pathItem).join("")}</ol>
 </div>
 </div>
 </section>

@@ -95,10 +95,15 @@ exports.results = {
       also: "Also: a break-even and unit economics model, an early warning on accounts likely to fall behind, VAT and tax reconciliation, and audit data packs.",
     },
   ],
+  // Projects from earlier jobs. Every figure is on the CV.
   breadth: {
-    title: "The method is not tied to one industry",
-    text: "Before CarryBee I did commercial analytics in publishing, where three new sales channels grew one product line 3.5x, and in electronics. My independent projects cover consumer goods, digital payments, apparel exports and the stock market.",
-    tags: ["Logistics", "Publishing", "Electronics", "Consumer goods", "Digital payments", "Apparel exports", "Capital markets"],
+    title: "Earlier projects, in other industries",
+    text: "The same method worked before logistics. My independent projects add consumer goods, digital payments, apparel exports and the stock market.",
+    items: [
+      { tag: "Publishing", v: "3.5x", t: "sales growth in one product line", d: "At Panjeree Publications I read the demand signals, found three new distribution channels for service and admission products, and got them running." },
+      { tag: "Publishing", v: "6%", t: "market share gained by two new products", d: "I led market research across 4,200 institutions. The findings shaped where and how the two products were launched." },
+      { tag: "Electronics", v: "8", t: "dashboards that replaced manual reports", d: "At Power IT and Electronics I built BI dashboards for cost, inventory, project timelines and customer satisfaction, and a market segmentation that found 50+ high-value opportunities." },
+    ],
   },
 };
 
@@ -129,7 +134,7 @@ exports.platform = {
     ["Check", "A release is blocked unless its totals match the source. One pipeline runs 89 automated checks before anything is shown."],
     ["Ship", "Jobs run on a Linux server, every run is logged, and I release changes through CI/CD."],
     ["Tune", "One index change took a scheduled job from 85 minutes to 17."],
-    ["Protect", "Row-level security in the database, read-only service accounts, and credentials kept in a vault."],
+    ["Protect", "Row-level security in the database, read-only service accounts, credentials kept in a vault, and AI assistants limited to tool calls."],
   ],
   stack: ["PostgreSQL", "Python", "SQL", "DuckDB", "Supabase", "Linux", "CI/CD", "Cloudflare Pages", "Apps Script", "Power BI", "Superset"],
 };
@@ -192,7 +197,7 @@ exports.work = {
     { name: "Data platform and AI", items: [
       ["Data pipeline and automation layer", "Every team", "25+ recurring reports automated on one checked pipeline.", "done", "central-dashboard"],
       ["Data warehouse and self-service BI", "Every team", "Validating warehouse data and defining data marts and a semantic layer, so teams can answer their own questions.", "wip"],
-      ["Data agent", "Data team", "A read-only AI agent that answers business questions from the databases.", "done", "data-agent"],
+      ["Data agent", "Data team", "An AI agent that answers business questions from the data warehouse through tool calls, read-only.", "done", "data-agent"],
       ["Team assistant", "Managers", "Ask for a standard report in plain language on WhatsApp.", "proto", "team-assistant"],
     ] },
   ],
@@ -404,19 +409,20 @@ exports.cases = {
     stack: "Python, LightGBM",
   },
   "data-agent": {
-    name: "Data agent", sub: "asks the databases", state: "live",
-    title: "An AI agent that answers business questions from the databases",
+    name: "Data agent", sub: "asks the warehouse", state: "live",
+    title: "An AI agent that answers business questions from the data warehouse",
     problem: "Simple data questions waited in a queue for an analyst to write the query.",
-    built: "A read-only agent that AI assistants use to explore the databases, with a shared memory of business definitions and saved queries.",
+    built: "A bridge between AI assistants and the data warehouse. The assistant has no connection of its own. It calls a small set of tools, and a shared memory holds the business definitions and saved queries.",
     how: [
-      "The connection is read-only, and credentials stay in the system vault where the model never sees them.",
-      "The agent looks up the schema before it writes SQL and checks the cost of a heavy query before running it.",
-      "What it learns about the data is saved, so the next question starts from there.",
+      "The assistant works by tool calls: look up the tables, check what a query will cost, run it read-only, save what it learned.",
+      "Credentials stay in the system vault. The model never sees one.",
+      "Every query is logged with its run time, so an analyst can check any answer.",
+      "What the agent learns about the data is kept, so the next question starts from there.",
     ],
     result: "Used by the data team every day to answer questions and draft queries faster.",
-    role: "I designed the guardrails and built the server.",
-    stack: "Python, MCP server, PostgreSQL",
-    example: "Asked which hubs had the most parcels stuck yesterday, the agent finds the right tables, checks what the query will cost, runs it read-only and answers with the query attached, so an analyst can verify it.",
+    role: "I designed the guardrails and built the bridge.",
+    stack: "Python, MCP server (tool calling), PostgreSQL",
+    example: "Asked which hubs had the most parcels stuck yesterday, the agent calls the schema tool to find the right tables, checks what the query will cost, runs it read-only and answers with the query attached, so an analyst can verify it.",
   },
   "team-assistant": {
     name: "Team assistant", sub: "prototype", state: "proto",
@@ -424,7 +430,7 @@ exports.cases = {
     problem: "Managers ask for the same figures many times a day, usually from their phone.",
     built: "A prototype assistant that answers from a prepared daily snapshot of the data, with a menu of standard reports.",
     how: [
-      "It answers from a cached snapshot first, so replies are fast and the databases are not loaded.",
+      "It answers from a prepared daily snapshot, so replies are fast.",
       "Roles and privacy rules decide what each person may ask for.",
       "192 automated tests cover the rules.",
     ],
@@ -502,14 +508,14 @@ exports.leading = [
   ["One definition for each number", "Agreed with operations, sales and finance, so reports stopped contradicting each other."],
   ["Request priorities and service standards", "I wrote the department procedure: quality checks, automation rules and a P1 to P4 scale for requests."],
 ];
-// One decision, told as a story. From the CV: guidelines on production credential handling with AI tools.
+// One decision, told as a story: AI assistants reach the warehouse only through a bridge of tools.
 exports.decision = {
   kicker: "A decision I had to make",
-  title: "AI assistants could speed the team up. They could also reach live company data.",
+  title: "AI assistants could speed the team up. The question was how they should reach the data.",
   steps: [
-    ["The situation", "The analysts started using AI coding assistants. The quickest way to use one is to hand it a database connection."],
-    ["What I decided", "Three rules: production passwords stay in the system vault, an assistant gets read-only access, and it never sees a credential."],
-    ["What came of it", "They are the team's standing guidelines, and the data agent is built on them. The team kept the speed without opening the databases."],
+    ["The situation", "The analysts started using AI coding assistants. Left alone, each person would have wired one to the data in their own way."],
+    ["What I decided", "No assistant gets a connection of its own. I built a bridge to the data warehouse: a small set of tools the assistant can call to look up tables, check a query's cost and run it read-only. Credentials stay in the vault."],
+    ["What came of it", "It is the team's standing rule, and the data agent is that bridge. Questions get answered faster, every query is logged, and no assistant ever holds a password."],
   ],
   case: "data-agent",
 };
