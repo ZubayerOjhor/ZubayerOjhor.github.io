@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecast and capacity planner | Md. Zubayer</title>
+<meta name="description" content="An interactive planner: forecast parcel demand for a hub, set it against delivery agent capacity, and see how many agents to hire and when. Synthetic data.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.pl-head { background: var(--ink); color: var(--on-dark); }
+.pl-head .wrap { padding-block: 30px 34px; }
+.pl-head h1 { color: #fff; font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.15; }
+.pl-head p { margin-top: 10px; max-width: 70ch; }
+.pl-head .tag { font-size: 14px; font-weight: 700; color: var(--amber); margin: 0 0 8px; }
+.pl { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 22px; padding-block: 26px 56px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; }
+.ctl { padding: 20px 20px 8px; position: sticky; top: 76px; }
+.ctl h2, .out h2 { font-size: 1.05rem; font-family: var(--body); font-weight: 700; letter-spacing: 0; }
+.ctl .seg { display: flex; margin-top: 10px; }
+.ctl .seg button { flex: 1 1 0; padding-inline: 4px; }
+.ctl fieldset { border: 0; padding: 0; margin: 18px 0 0; }
+.ctl legend { font-weight: 700; font-size: 14px; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.sl { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--rule-soft); }
+.sl label { font-weight: 600; font-size: 15px; color: var(--ink); }
+.sl output { font: 600 15px var(--display); color: var(--ink); }
+.sl input { grid-column: 1 / -1; width: 100%; accent-color: var(--c-ops); height: 28px; margin: 0; }
+.sl small { grid-column: 1 / -1; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.reset { appearance: none; border: 1.5px solid var(--rule); background: var(--surface); border-radius: 8px; font: 700 14px var(--body); color: var(--ink); padding: 10px 14px; cursor: pointer; margin: 8px 0 14px; min-height: 40px; }
+.reset:hover { border-color: var(--ink); }
+.verdict { padding: 18px 22px; border-left: 6px solid var(--c-ops); border-radius: 14px; }
+.verdict.ok { border-left-color: var(--c-sales); }
+.verdict h2 { font: 600 1.35rem/1.25 var(--display); letter-spacing: -0.015em; }
+.verdict p { margin-top: 8px; }
+.pk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 16px 0; }
+.pk div { padding: 14px 16px; border-left: 1px solid var(--rule-soft); }
+.pk div:first-child { border-left: 0; }
+.pk dt { font-size: 13px; color: var(--muted); line-height: 1.3; min-height: 2.6em; }
+.pk dd { margin: 4px 0 0; font: 600 1.45rem/1.1 var(--display); color: var(--ink); letter-spacing: -0.02em; }
+.pk dd small { display: block; font: 500 13px/1.3 var(--body); color: var(--muted); letter-spacing: 0; margin-top: 4px; }
+.plot { padding: 18px 20px 12px; }
+.plot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--text); list-style: none; padding: 0; margin: 0; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+.legend .band i { height: 10px; border: 0; background: rgba(244,114,48,.22); border-radius: 2px; }
+.legend .cap i { border-top-style: dashed; border-top-width: 2px; }
+.pchart { position: relative; margin-top: 10px; }
+.pchart svg { width: 100%; height: auto; overflow: visible; }
+.pchart .grid { stroke: var(--rule-soft); } .pchart .axis { fill: var(--muted); font: 500 12px var(--body); }
+.pchart .hist { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.pchart .fc { fill: none; stroke: var(--c-ops); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.pchart .band { fill: rgba(244,114,48,.2); } .pchart .gap { fill: rgba(179,38,30,.22); }
+.pchart .cap { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 7 5; }
+.pchart .now { stroke: var(--rule); stroke-width: 1.5; }
+.pchart .lab { font: 600 12.5px var(--body); fill: var(--text); }
+.pchart .cross { stroke: var(--muted); stroke-width: 1; }
+.months { width: 100%; border-collapse: collapse; font-size: 15px; }
+.months caption { text-align: left; font-weight: 700; color: var(--ink); padding: 16px 20px 8px; }
+.months th { font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; padding: 7px 12px; border-bottom: 1px solid var(--rule-soft); }
+.months td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--rule-soft); }
+.months th:first-child, .months td:first-child { text-align: left; padding-left: 20px; font-weight: 600; color: var(--ink); }
+.months th:last-child, .months td:last-child { padding-right: 20px; }
+.months tr:last-child td { border-bottom: 0; }
+.months .short { color: var(--bad); font-weight: 700; } .months .fine { color: var(--good); font-weight: 700; }
+.method { padding: 18px 22px; margin-top: 16px; }
+.method ol { margin: 8px 0 0; padding-left: 20px; } .method li { margin-top: 5px; }
+.out > * + * { margin-top: 16px; }
+.months-note { padding: 4px 20px 16px; font-size: 14.5px; color: var(--muted); max-width: 78ch; }
+.method p { margin-top: 10px; color: var(--muted); font-size: 15px; }
+.top .cta .sm { display: none; }
+.stick { display: none; }
+@media (max-width: 900px) {
+  .pl { grid-template-columns: minmax(0, 1fr); } .ctl { position: static; }
+  .stick { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; text-decoration: none; padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom)); border-top: 3px solid var(--c-ops); font-size: 15px; line-height: 1.25; min-height: 56px; }
+  .stick.ok { border-top-color: var(--c-sales); }
+  .stick b { font: 600 1.1rem/1.1 var(--display); white-space: nowrap; }
+  .stick em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--amber); white-space: nowrap; }
+  .stick[hidden] { display: none; }
+  .pk { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pk div { border-left: 0; border-top: 1px solid var(--rule-soft); } .pk div:nth-child(-n+2) { border-top: 0; }
+  .months .opt { display: none; }
+}
+@media (max-width: 760px) {
+  .top .cta.keep { display: inline-block; padding: 8px 12px; font-size: 14.5px; }
+  .top .cta .lg { display: none; } .top .cta .sm { display: inline; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><span class="mark" aria-hidden="true">MZ</span>Md. Zubayer</a>
+<a class="cta keep" href="../#case-forecast-capacity"><span class="lg">Back to the case study</span><span class="sm">Case study</span></a>
+</div></header>
+<main id="main">
+<div class="pl-head"><div class="wrap">
+<p class="tag">Interactive demo on synthetic data</p>
+<h1>Forecast and capacity planner</h1>
+<p>Pick a hub, then change the assumptions. The planner forecasts parcel demand for the next 17 weeks, sets it against what the delivery agents can carry, and says how many agents to hire and by when. It is a public rebuild of a planning view I run at work, with invented hubs and numbers.</p>
+</div></div>
+<div class="wrap pl">
+<form class="card ctl" id="ctl" onsubmit="return false">
+<h2>Hub</h2>
+<div class="seg" role="group" aria-label="Hub" id="hubs"></div>
+<fieldset><legend>Demand</legend>
+<div class="sl"><label for="g">Growth per month</label><output for="g"></output><input id="g" type="range" min="0" max="8" step="0.5"><small>Trend in daily parcels, month on month.</small></div>
+<div class="sl"><label for="lift">Peak season lift</label><output for="lift"></output><input id="lift" type="range" min="0" max="40" step="1"><small>Extra demand around the festival peak, about ten weeks out.</small></div>
+<div class="sl"><label for="u">Forecast uncertainty</label><output for="u"></output><input id="u" type="range" min="0" max="25" step="1"><small>How wide the range is by the last week. It widens with distance.</small></div>
+</fieldset>
+<fieldset><legend>Capacity</legend>
+<div class="sl"><label for="a">Delivery agents</label><output for="a"></output><input id="a" type="range" min="4" max="60" step="1"></div>
+<div class="sl"><label for="p">Parcels per agent per day</label><output for="p"></output><input id="p" type="range" min="40" max="90" step="1"><small>Taken from each agent's own recent work in the real version.</small></div>
+<div class="sl"><label for="ab">Absence</label><output for="ab"></output><input id="ab" type="range" min="0" max="20" step="1"><small>Share of agent days lost to leave and sickness.</small></div>
+</fieldset>
+<fieldset><legend>Plan for</legend>
+<div class="seg" role="group" aria-label="Plan for" id="basis"></div>
+</fieldset>
+<button type="button" class="reset" id="reset">Reset this hub</button>
+</form>
+<div class="out">
+<div class="card verdict" id="verdict" aria-live="polite" tabindex="-1"><h2></h2><p></p></div>
+<dl class="card pk" id="pk"></dl>
+<div class="card plot">
+<div class="plot-top"><h2>Daily parcels by week</h2>
+<ul class="legend"><li><i style="border-color:var(--ink)"></i>Actual</li><li><i style="border-color:var(--c-ops)"></i>Forecast</li><li class="band"><i></i>Likely range</li><li class="cap"><i style="border-color:var(--muted)"></i>Capacity</li></ul></div>
+<div class="pchart"><svg viewBox="0 0 760 300"></svg><div class="tip" role="status"></div></div>
+</div>
+<div class="card"><table class="months"><caption>The next four months</caption><thead><tr><th scope="col">Month</th><th scope="col" class="opt">Average daily demand</th><th scope="col">Busiest week, per day</th><th scope="col" class="opt">Daily capacity</th><th scope="col">Peak daily shortfall</th><th scope="col">Additional agents for peak</th></tr></thead><tbody></tbody></table>
+<p class="months-note">A month can be covered on average and still run short in its busiest week. The shortfall is that busiest week less daily capacity, and the agents are what it takes to cover it, because the peak is what has to be staffed.</p></div>
+<div class="card method"><h2>How it is worked out</h2>
+<ol><li>Demand starts from the hub's last four weeks, grows by the monthly rate, and rises around the peak.</li>
+<li>The likely range widens the further ahead the week is.</li>
+<li>Capacity is agents, times parcels per agent, less absence.</li>
+<li>Where demand is above capacity, the gap divided by one agent's daily output gives the agents to add, rounded up.</li>
+<li>Parcels that miss their day: each short week's daily shortfall, times six delivery days, added up over the 17 weeks.</li></ol>
+<p>Two assumptions sit behind that last figure. Hubs in this demo deliver six days a week. And nothing is done about the gap, so it counts parcels that cannot go out on the day they arrive and leaves out the backlog that would build behind them.</p>
+<p>Demand and capacity are rounded to whole parcels before the gap is taken, so every figure on this page can be checked by hand.</p>
+<p>The model at work also uses weekday and day-of-month patterns and holiday shifts. Those parts are left out here to keep the demo readable. <a href="../benchmark/#forecast">See how the forecasting method is tested</a>, with error by how far ahead it looks.</p></div>
+</div>
+</div>
+</main>
+<a class="stick" id="stick" href="#verdict" hidden><b></b><span></span><em>See the forecast</em></a>
+<footer><div class="wrap"><span>Md. Zubayer, Dhaka, Bangladesh</span><span><a href="../">Back to the portfolio</a></span></div></footer>
+<script>
+(function () {
+  "use strict";
+  // invented hubs: name, parcels a day now, agents, parcels per agent
+  var HUBS = [["Mirpur", 1850, 34, 62], ["Gazipur", 980, 17, 60], ["Chattogram", 1240, 24, 58], ["Rajshahi", 580, 11, 55]];
+  var DEF = { g: 3, lift: 18, u: 10, ab: 8 }, HIST = 8, AHEAD = 17, PEAK = 10, WEEK = 7 * 86400000;
+  var S = { hub: 0, basis: "exp" }, $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat("en-US"), df = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  var monday = (function () { var d = new Date(); d = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); return d - ((new Date(d).getUTCDay() + 6) % 7) * 86400000; })();
+  function rnd(a, b) { var t = (a * 374761393 + b * 668265263) | 0; t = (t ^ (t >>> 13)) * 1274126177 | 0; return ((t ^ (t >>> 16)) >>> 0) / 4294967296; }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function sv(t, a) { var e = document.createElementNS("http://www.w3.org/2000/svg", t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function seg(host, key, opts) { Object.keys(opts).forEach(function (v) { var b = el("button", "", opts[v]); b.type = "button"; b.dataset.v = v; b.addEventListener("click", function () { S[key] = key === "hub" ? +v : v; if (key === "hub") load(); paint(); }); host.appendChild(b); }); }
+  seg($("hubs"), "hub", HUBS.map(function (h) { return h[0]; })); seg($("basis"), "basis", { exp: "Expected demand", hi: "Top of the range" });
+  var ids = ["g", "lift", "u", "a", "p", "ab"], unit = { g: "%", lift: "%", u: "%", a: "", p: "", ab: "%" };
+  function load() { var h = HUBS[S.hub]; $("g").value = DEF.g; $("lift").value = DEF.lift; $("u").value = DEF.u; $("ab").value = DEF.ab; $("a").value = h[2]; $("p").value = h[3]; }
+  ids.forEach(function (id) { $(id).addEventListener("input", paint); });
+  $("reset").addEventListener("click", function () { load(); S.basis = "exp"; paint(); });
+
+  function model() {
+    var h = HUBS[S.hub], v = {}; ids.forEach(function (id) { v[id] = +$(id).value; });
+    var one = v.p * (1 - v.ab / 100), cap = Math.round(v.a * one), weeks = [];
+    for (var w = -HIST; w < AHEAD; w++) {
+      var r = { w: w, t: monday + w * WEEK };
+      if (w < 0) r.act = Math.round(h[1] * Math.pow(1.02, w / 4.345) * (0.96 + 0.08 * rnd(w + 40, S.hub)));
+      else {
+        var f = h[1] * Math.pow(1 + v.g / 100, (w + 1) / 4.345) * (1 + v.lift / 100 * Math.exp(-Math.pow((w - PEAK) / 1.7, 2)));
+        var sp = v.u / 100 * Math.sqrt((w + 1) / AHEAD);
+        r.exp = Math.round(f); r.lo = Math.round(f * (1 - sp)); r.hi = Math.round(f * (1 + sp)); r.plan = S.basis === "hi" ? r.hi : r.exp; r.gap = Math.max(0, r.plan - cap);
+      }
+      weeks.push(r);
+    }
+    return { v: v, one: one, cap: cap, weeks: weeks, fut: weeks.slice(HIST), hub: h[0] };
+  }
+
+  function paint() {
+    ids.forEach(function (id) { document.querySelector('output[for="' + id + '"]').textContent = $(id).value + unit[id]; });
+    document.querySelectorAll("#hubs button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === S.hub)); });
+    document.querySelectorAll("#basis button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === S.basis)); });
+    var m = model(), fut = m.fut, peak = fut.reduce(function (a, b) { return b.plan > a.plan ? b : a; });
+    var first = fut.filter(function (r) { return r.gap > 0; })[0], hire = Math.ceil(peak.gap / m.one);
+    var hireHi = Math.ceil(Math.max.apply(null, fut.map(function (r) { return Math.max(0, r.hi - m.cap); })) / m.one);
+    var late = Math.round(fut.reduce(function (a, r) { return a + r.gap * 6; }, 0));
+    var V = $("verdict"); V.className = "card verdict" + (first ? "" : " ok");
+    if (!first) {
+      V.querySelector("h2").textContent = m.hub + " is covered for all 17 weeks.";
+      V.querySelector("p").textContent = "At the peak, in the week of " + df.format(peak.t) + ", demand reaches " + nf.format(Math.round(peak.plan)) + " parcels a day against capacity of " + nf.format(Math.round(m.cap)) + ". That leaves " + Math.round(100 * (m.cap - peak.plan) / m.cap) + "% spare." + (S.basis === "exp" && hireHi > 0 ? " If demand comes in at the top of the range, the hub would need " + hireHi + " more " + (hireHi === 1 ? "agent." : "agents.") : "");
+    } else {
+      var nowNeed = Math.ceil(first.gap / m.one), ag = function (n) { return n + " more " + (n === 1 ? "agent" : "agents"); };
+      V.querySelector("h2").textContent = first.w === 0 ? m.hub + " is already short. It needs " + ag(nowNeed) + " now" + (hire > nowNeed ? ", and " + hire + " in all by the peak." : ".") : "Add " + hire + (hire === 1 ? " agent" : " agents") + " at " + m.hub + " before the week of " + df.format(first.t) + ".";
+      V.querySelector("p").textContent = (first.w === 0 ? "Demand is above capacity this week, by " + nf.format(first.gap) + " parcels a day" : "That is when demand first passes capacity") + ". The gap is widest in the week of " + df.format(peak.t) + ": " + nf.format(Math.round(peak.gap)) + " parcels a day. Without more agents, about " + nf.format(late) + " parcels would miss their delivery day over the four months." + (S.basis === "exp" && hireHi > hire ? " Planning for the top of the range would take " + hireHi + " agents." : "");
+    }
+    var pk = $("pk"); pk.textContent = "";
+    [["Peak demand per day", nf.format(Math.round(peak.plan)), "week of " + df.format(peak.t)],
+     ["Capacity per day", nf.format(Math.round(m.cap)), m.v.a + " agents, " + m.one.toFixed(1) + " each after absence"],
+     ["Gap at the peak", first ? nf.format(Math.round(peak.gap)) : "None", first ? "parcels a day" : "capacity is enough"],
+     ["Agents to add", first ? String(hire) : "0", first ? "to cover the peak" : ""],
+     ["First short week", first ? df.format(first.t) : "None", first ? (first.w === 0 ? "this week" : "in " + first.w + (first.w === 1 ? " week" : " weeks")) : "in the next 17 weeks"]
+    ].forEach(function (k) { var d = el("div"), dd = el("dd", "", k[1]); d.appendChild(el("dt", "", k[0])); if (k[2]) dd.appendChild(el("small", "", k[2])); d.appendChild(dd); pk.appendChild(d); });
+    draw(m);
+    var bar = $("stick"); bar.className = "stick" + (first ? "" : " ok");
+    var nowN = first && first.w === 0 ? Math.ceil(first.gap / m.one) : 0, plural = function (n) { return "+" + n + (n === 1 ? " agent" : " agents"); };
+    bar.querySelector("b").textContent = first ? (nowN ? plural(nowN) + " now" : plural(hire)) : "Covered";
+    bar.querySelector("span").textContent = first ? (nowN ? (hire > nowN ? hire + " by the peak" : "already short") : "before " + df.format(first.t)) : "for all 17 weeks";
+    var tb = document.querySelector(".months tbody"); tb.textContent = "";
+    [[0, 4], [4, 8], [8, 12], [12, 17]].forEach(function (b, i) {
+      var part = fut.slice(b[0], b[1]), avg = part.reduce(function (a, r) { return a + r.plan; }, 0) / part.length, top = Math.max.apply(null, part.map(function (r) { return r.plan; })), gap = Math.max(0, top - m.cap);
+      var tr = el("tr"); tr.appendChild(el("td", "", "Month " + (i + 1) + ", from " + df.format(part[0].t))); tr.appendChild(el("td", "opt", nf.format(Math.round(avg)))); tr.appendChild(el("td", "", nf.format(top))); tr.appendChild(el("td", "opt", nf.format(m.cap)));
+      tr.appendChild(el("td", gap > 0 ? "short" : "fine", gap > 0 ? nf.format(gap) + " short" : "Covered")); tr.appendChild(el("td", "", String(Math.ceil(gap / m.one)))); tb.appendChild(tr);
+    });
+  }
+
+  function draw(m) {
+    var host = document.querySelector(".pchart"), tip = host.querySelector(".tip"), small = host.clientWidth < 520;
+    var W = small ? 380 : 760, H = small ? 280 : 300, L = 46, R = small ? 12 : 74, T = 14, B = 30, pw = W - L - R, ph = H - T - B, wk = m.weeks, n = wk.length;
+    var all = wk.map(function (r) { return r.act || r.hi; }).concat([m.cap]), hi = Math.max.apply(null, all) * 1.06, lo = Math.min.apply(null, wk.map(function (r) { return r.act || r.lo; }).concat([m.cap])) * 0.9;
+    var step = Math.pow(10, Math.floor(Math.log10(hi - lo))); if ((hi - lo) / step < 3) step /= 2; if ((hi - lo) / step > 6) step *= 2; lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    var x = function (i) { return L + pw * i / (n - 1); }, y = function (v) { return T + ph - ph * (v - lo) / (hi - lo); };
+    var s = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Daily parcels by week for " + m.hub + ": eight weeks of actuals, then a 17 week forecast with its likely range, against capacity. The table below gives the monthly figures." });
+    for (var v = lo; v <= hi + 1; v += step) { s.appendChild(sv("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) })); var t = sv("text", { class: "axis", x: L - 8, y: y(v) + 4, "text-anchor": "end" }); t.textContent = v >= 1000 ? +(v / 1000).toFixed(1) + "k" : v; s.appendChild(t); }
+    wk.forEach(function (r, i) { if ((i - HIST) % (small ? 8 : 4)) return; var t = sv("text", { class: "axis", x: x(i), y: H - 8, "text-anchor": "middle" }); t.textContent = i === HIST ? "This week" : df.format(r.t); s.appendChild(t); });
+    s.appendChild(sv("line", { class: "now", x1: x(HIST), x2: x(HIST), y1: T, y2: T + ph }));
+    var fut = m.fut, P = function (key) { return fut.map(function (r, k) { return x(HIST + k).toFixed(1) + " " + y(r[key]).toFixed(1); }); };
+    s.appendChild(sv("path", { class: "band", d: "M" + P("hi").join("L") + "L" + P("lo").reverse().join("L") + "Z" }));
+    var capY = y(m.cap); // shade where the planned demand is above capacity
+    s.appendChild(sv("clipPath", { id: "above" })).appendChild(sv("rect", { x: L, y: T, width: pw, height: Math.max(0, capY - T) }));
+    s.appendChild(sv("path", { class: "gap", "clip-path": "url(#above)", d: "M" + x(HIST) + " " + capY + "L" + P("plan").join("L") + "L" + x(n - 1) + " " + capY + "Z" }));
+    s.appendChild(sv("line", { class: "cap", x1: L, x2: W - R, y1: capY, y2: capY }));
+    s.appendChild(sv("path", { class: "hist", d: "M" + wk.slice(0, HIST).map(function (r, i) { return x(i).toFixed(1) + " " + y(r.act).toFixed(1); }).join("L") + "L" + x(HIST) + " " + y(fut[0].exp).toFixed(1) }));
+    s.appendChild(sv("path", { class: "fc", d: "M" + P("exp").join("L") }));
+    if (!small) { var last = fut[fut.length - 1], fy = y(last.exp), cy = capY; if (Math.abs(fy - cy) < 16) { if (fy < cy) { fy -= 8; cy += 8; } else { fy += 8; cy -= 8; } }
+      var a = sv("text", { class: "lab", x: W - R + 8, y: fy + 4 }); a.textContent = "Forecast"; s.appendChild(a); var c = sv("text", { class: "lab", x: W - R + 8, y: cy + 4 }); c.textContent = "Capacity"; s.appendChild(c); }
+    var cross = sv("line", { class: "cross", y1: T, y2: T + ph, visibility: "hidden" }); s.appendChild(cross);
+    var hit = sv("rect", { x: L, y: T, width: pw, height: ph + B, fill: "transparent" }); s.appendChild(hit);
+    function show(ev) { var box = s.getBoundingClientRect(), px = (ev.clientX - box.left) * W / box.width, i = Math.max(0, Math.min(n - 1, Math.round((px - L) / pw * (n - 1)))), r = wk[i];
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible"); tip.textContent = "";
+      tip.appendChild(el("b", "", nf.format(Math.round(r.act || r.exp)) + " a day")); tip.appendChild(document.createTextNode("Week of " + df.format(r.t) + (r.act ? ", actual" : ", range " + nf.format(Math.round(r.lo)) + " to " + nf.format(Math.round(r.hi)))));
+      var half = tip.offsetWidth / 2, cx = x(i) * box.width / W; tip.style.left = Math.max(half, Math.min(box.width - half, cx)) + "px"; tip.style.top = (y(r.act || r.hi) * box.height / H - 10) + "px"; tip.classList.add("show"); }
+    hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", function () { tip.classList.remove("show"); cross.setAttribute("visibility", "hidden"); });
+    host.replaceChild(s, host.querySelector("svg"));
+  }
+  load(); paint();
+  // on a phone the answer sits below the controls, so keep it in sight while the controls are being changed
+  var bar = $("stick"), small = window.matchMedia("(max-width: 900px)");
+  function place() { bar.hidden = !small.matches || $("verdict").getBoundingClientRect().top < window.innerHeight - 70; }
+  window.addEventListener("scroll", place, { passive: true }); window.addEventListener("resize", place); small.addEventListener("change", place); place();
+  bar.addEventListener("click", function (ev) { ev.preventDefault(); $("verdict").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); $("verdict").focus({ preventScroll: true }); });
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(paint, 150); });
+})();
+</script>
+</body>
+</html>

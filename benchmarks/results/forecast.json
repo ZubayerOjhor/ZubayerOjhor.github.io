@@ -1,0 +1,102 @@
+{
+ "seed": 20261223,
+ "setup": {
+  "hubs": 30,
+  "days": 1096,
+  "first_day": "2023-07-01",
+  "last_day": "2026-06-30",
+  "horizon_days": 119,
+  "horizon_weeks": 17,
+  "origins": 9,
+  "selection_origins": 4,
+  "report_origins": 5,
+  "first_origin": "2025-04-22",
+  "first_report_origin": "2025-11-11",
+  "last_origin": "2026-03-03",
+  "last_selection_origin": "2025-07-15",
+  "last_selection_outcome": "2025-11-11",
+  "forecasts_scored": 2550,
+  "avg_daily_parcels_per_hub": 955.4318721461187
+ },
+ "chosen": "calendar_regression",
+ "labels": {
+  "last_month": "Last month carried forward",
+  "same_weekday": "Last four of each weekday",
+  "trend_weekday": "Candidate A: trend and weekday",
+  "calendar_regression": "Candidate B: calendar model"
+ },
+ "buckets": [
+  "Weeks 1 to 4",
+  "Weeks 5 to 8",
+  "Weeks 9 to 13",
+  "Weeks 14 to 17"
+ ],
+ "selection_weekly_wape": {
+  "last_month": 0.14691737382575282,
+  "same_weekday": 0.14691737382575282,
+  "trend_weekday": 0.15992107287907723,
+  "calendar_regression": 0.05860784706485664
+ },
+ "report": {
+  "last_month": {
+   "weekly_wape": 0.10669185463656912,
+   "daily_wape": 0.2505940015391973,
+   "bias": 0.031732139743711245,
+   "by_horizon": [
+    0.08243780081949283,
+    0.08948595046922797,
+    0.11465146161389322,
+    0.13795039693017197
+   ],
+   "vs_last_month": 0.0,
+   "mae_weekly_per_day": 100.48043417366947
+  },
+  "same_weekday": {
+   "weekly_wape": 0.10669185463656912,
+   "daily_wape": 0.15120900233022777,
+   "bias": 0.03173213974371123,
+   "by_horizon": [
+    0.08243780081949283,
+    0.08948595046922798,
+    0.11465146161389322,
+    0.13795039693017197
+   ],
+   "vs_last_month": 0.0,
+   "mae_weekly_per_day": 100.48043417366947
+  },
+  "trend_weekday": {
+   "weekly_wape": 0.12393610666849886,
+   "daily_wape": 0.15901266425835295,
+   "bias": 0.06581049972625957,
+   "by_horizon": [
+    0.08897603954498687,
+    0.1070473420191784,
+    0.1383000521920665,
+    0.15753404195654605
+   ],
+   "vs_last_month": -0.16162669672084973,
+   "mae_weekly_per_day": 116.72075483423644
+  },
+  "calendar_regression": {
+   "weekly_wape": 0.05673562299154564,
+   "daily_wape": 0.08680113872128575,
+   "bias": 0.0020490746963262793,
+   "by_horizon": [
+    0.04434669328237327,
+    0.050041836321609474,
+    0.06044154424151373,
+    0.07106592666575301
+   ],
+   "vs_last_month": 0.4682291053538473,
+   "mae_weekly_per_day": 53.43257037496607
+  }
+ },
+ "range": {
+  "target": 0.8,
+  "actual": 0.7164705882352941,
+  "checked": 2550,
+  "half_width_weeks_1_4": 0.07569346655438482,
+  "half_width_weeks_9_13": 0.08680275798549919,
+  "half_width_weeks_14_17": 0.09646143956295138
+ }
+}

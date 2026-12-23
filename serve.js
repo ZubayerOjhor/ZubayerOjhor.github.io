@@ -1,0 +1,4 @@
+// Local preview: node serve.js [port]
+const http=require("http"),fs=require("fs"),path=require("path");const root=path.join(__dirname,"docs"),port=+process.argv[2]||8920;
+const mime={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".pdf":"application/pdf"};
+http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split("?")[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,"index.html");if(!f.startsWith(root)||!fs.existsSync(f)){r.writeHead(404);return r.end("Not found")}r.writeHead(200,{"content-type":mime[path.extname(f)]||"application/octet-stream","cache-control":"no-store"});fs.createReadStream(f).pipe(r)}).listen(port,()=>console.log("http://localhost:"+port));

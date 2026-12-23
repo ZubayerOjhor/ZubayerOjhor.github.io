@@ -1,0 +1,266 @@
+{
+ "seed": 20261223,
+ "setup": {
+  "merchants": 6000,
+  "days": 540,
+  "merchant_days": 3240000,
+  "silent_days": 30,
+  "window_days": 30,
+  "active_days": 14,
+  "tenure_days": 28,
+  "features": 11,
+  "train": {
+   "rows": 85138,
+   "snapshots": 27,
+   "first_day": 63,
+   "last_day": 245,
+   "rate": 0.10140007987032817,
+   "merchants": 4356
+  },
+  "valid": {
+   "rows": 26625,
+   "snapshots": 9,
+   "first_day": 308,
+   "last_day": 364,
+   "rate": 0.1092206572769953,
+   "merchants": 3396
+  },
+  "test": {
+   "rows": 22502,
+   "snapshots": 8,
+   "first_day": 427,
+   "last_day": 476,
+   "rate": 0.10767931739400942,
+   "churned": 2423,
+   "merchants": 3194,
+   "leavers": 673,
+   "leavers_listed": 486,
+   "share_of_leavers_listed": 0.7221396731054978,
+   "already_silent": 782,
+   "already_silent_share": 0.32274040445728436
+  }
+ },
+ "chosen": "boosting",
+ "best_rule": "rule_drop",
+ "valid": {
+  "logistic": {
+   "roc_auc": 0.7151265968107776,
+   "avg_precision": 0.3025173692376086,
+   "precision_top10": 0.37101013894104395,
+   "recall_top10": 0.33975240715268223,
+   "lift_top10": 3.396886158633183,
+   "listed": 2663
+  },
+  "boosting": {
+   "roc_auc": 0.7648220282504745,
+   "avg_precision": 0.4472463163605573,
+   "precision_top10": 0.46000751032669923,
+   "recall_top10": 0.421251719394773,
+   "lift_top10": 4.211726259438916,
+   "listed": 2663
+  },
+  "rule_drop": {
+   "roc_auc": 0.7092665975496598,
+   "avg_precision": 0.2697694381382281,
+   "precision_top10": 0.3950431843785205,
+   "recall_top10": 0.36176066024759285,
+   "lift_top10": 3.616927367289583,
+   "listed": 2663
+  },
+  "rule_recency": {
+   "roc_auc": 0.6766742252276804,
+   "avg_precision": 0.23057498247458463,
+   "precision_top10": 0.33533608711978974,
+   "recall_top10": 0.30708390646492434,
+   "lift_top10": 3.0702624895338384,
+   "listed": 2663
+  }
+ },
+ "test": {
+  "logistic": {
+   "roc_auc": 0.7092611917141077,
+   "avg_precision": 0.2955385612476176,
+   "precision_top10": 0.35615829257447756,
+   "recall_top10": 0.33058192323565827,
+   "lift_top10": 3.307583119897191,
+   "listed": 2249
+  },
+  "boosting": {
+   "roc_auc": 0.7676037267321525,
+   "avg_precision": 0.45744991829419085,
+   "precision_top10": 0.4624277456647399,
+   "recall_top10": 0.42921997523730915,
+   "lift_top10": 4.294489943437052,
+   "listed": 2249
+  },
+  "rule_drop": {
+   "roc_auc": 0.7143405401737837,
+   "avg_precision": 0.2689430061766742,
+   "precision_top10": 0.3935082258781681,
+   "recall_top10": 0.365249690466364,
+   "lift_top10": 3.6544457691747994,
+   "listed": 2249
+  },
+  "rule_recency": {
+   "roc_auc": 0.6710866098720208,
+   "avg_precision": 0.22511698531030166,
+   "precision_top10": 0.3245887060915963,
+   "recall_top10": 0.3012794056954189,
+   "lift_top10": 3.0144015949125462,
+   "listed": 2249
+  }
+ },
+ "brier": {
+  "model": 0.07582244622409484,
+  "base_rate_only": 0.09612391082344841
+ },
+ "deciles": [
+  {
+   "decile": 1,
+   "merchant_weeks": 2255,
+   "churned": 1041,
+   "rate": 0.4616407982261641,
+   "share_of_churn_so_far": 0.42963268675196037
+  },
+  {
+   "decile": 2,
+   "merchant_weeks": 2255,
+   "churned": 354,
+   "rate": 0.15698447893569845,
+   "share_of_churn_so_far": 0.5757325629385059
+  },
+  {
+   "decile": 3,
+   "merchant_weeks": 2252,
+   "churned": 223,
+   "rate": 0.09902309058614565,
+   "share_of_churn_so_far": 0.6677672307057367
+  },
+  {
+   "decile": 4,
+   "merchant_weeks": 2250,
+   "churned": 169,
+   "rate": 0.07511111111111111,
+   "share_of_churn_so_far": 0.7375154766817994
+  },
+  {
+   "decile": 5,
+   "merchant_weeks": 2249,
+   "churned": 123,
+   "rate": 0.05469097376611828,
+   "share_of_churn_so_far": 0.7882789929839042
+  },
+  {
+   "decile": 6,
+   "merchant_weeks": 2249,
+   "churned": 127,
+   "rate": 0.05646954201867497,
+   "share_of_churn_so_far": 0.8406933553446141
+  },
+  {
+   "decile": 7,
+   "merchant_weeks": 2249,
+   "churned": 109,
+   "rate": 0.048465984882169855,
+   "share_of_churn_so_far": 0.8856789104416013
+  },
+  {
+   "decile": 8,
+   "merchant_weeks": 2249,
+   "churned": 103,
+   "rate": 0.04579813250333482,
+   "share_of_churn_so_far": 0.928188196450681
+  },
+  {
+   "decile": 9,
+   "merchant_weeks": 2247,
+   "churned": 83,
+   "rate": 0.03693813974187806,
+   "share_of_churn_so_far": 0.9624432521667354
+  },
+  {
+   "decile": 10,
+   "merchant_weeks": 2247,
+   "churned": 91,
+   "rate": 0.040498442367601244,
+   "share_of_churn_so_far": 1.0
+  }
+ ],
+ "bands": [
+  {
+   "band": "High",
+   "merchant_weeks": 2279,
+   "share": 0.1012798862323349,
+   "churned": 1049,
+   "rate": 0.4602896007020623,
+   "predicted": 0.43050877591493686,
+   "share_of_churn": 0.43293437886917047
+  },
+  {
+   "band": "Medium",
+   "merchant_weeks": 4395,
+   "share": 0.19531597191360767,
+   "churned": 567,
+   "rate": 0.12901023890784982,
+   "predicted": 0.12394871837124238,
+   "share_of_churn": 0.23400742880726372
+  },
+  {
+   "band": "Low",
+   "merchant_weeks": 15828,
+   "share": 0.7034041418540574,
+   "churned": 807,
+   "rate": 0.05098559514783927,
+   "predicted": 0.04968051289578556,
+   "share_of_churn": 0.3330581923235658
+  }
+ ],
+ "weekly_precision_top10": {
+  "min": 0.4157706093189964,
+  "max": 0.5107142857142857,
+  "weeks": 8
+ },
+ "example": {
+  "merchant": 1179,
+  "base_prob": 0.10844254975920116,
+  "score": 0.35872858254170564,
+  "churned": 1,
+  "top": [
+   {
+    "feature": "drop_7d",
+    "text": "0 orders in the last 7 days, against 1 a week before that",
+    "points": 17.77261359042667
+   },
+   {
+    "feature": "size",
+    "text": "A small account: about 2 orders a week, so quiet weeks are normal for it",
+    "points": -10.139577706643177
+   },
+   {
+    "feature": "active_days_14",
+    "text": "Ordered on 2 of the last 14 days",
+    "points": 8.26264206304452
+   },
+   {
+    "feature": "fail_change",
+    "text": "Failed deliveries: 0% in the last 14 days, 29% before",
+    "points": 7.833963949942363
+   }
+  ],
+  "rest_points": 1.2989613814800414,
+  "background_rows": 300
+ },
+ "feature_names": {
+  "drop_7d": "Orders in the last 7 days against its own previous four weeks",
+  "days_since_last": "Days since the last order",
+  "active_days_14": "Days with an order in the last 14",
+  "active_change": "Active days against its own earlier pace",
+  "fail_rate_14": "Failed delivery rate in the last 14 days",
+  "fail_change": "Failed delivery rate against its own earlier rate",
+  "return_rate_28": "Return rate in the last 28 days",
+  "return_change": "Return rate against its own earlier rate",
+  "size": "Usual order volume",
+  "tenure": "Time as a customer",
+  "usual_gap": "Longest quiet spell it usually has"
+ }
+}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model benchmark on synthetic data | Md. Zubayer</title>
+<meta name="description" content="How I test a churn model and a demand forecast: time-based splits, simple baselines, precision at the top of the list, error by horizon. Simulated data, with the code to re-run it.">
+<link rel="canonical" href="https://zubayerojhor.github.io/benchmark/">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+.bm-head { background: var(--ink); color: var(--on-dark); }
+.bm-head .wrap { padding-block: 30px 34px; }
+.bm-head h1 { color: #fff; font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.15; max-width: 24ch; }
+.bm-head p { margin-top: 10px; max-width: 72ch; }
+.bm-head .tag { font-size: 14px; font-weight: 700; color: var(--amber); margin: 0 0 8px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 18px !important; }
+.jump a { color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid rgba(255,255,255,.4); border-radius: 8px; padding: 9px 14px; min-height: 42px; }
+.jump a:hover { border-color: #fff; background: rgba(255,255,255,.08); }
+.bm { max-width: 900px; padding-block: 28px 64px; }
+.bm > section { padding-block: 0; margin-top: 44px; scroll-margin-top: 76px; }
+.bm h2 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); line-height: 1.2; }
+.bm h3 { font: 700 1.05rem/1.3 var(--body); letter-spacing: 0; margin-top: 28px; }
+.bm p, .bm ul { margin-top: 12px; max-width: 72ch; }
+.bm ul { padding-left: 20px; } .bm li { margin-top: 6px; }
+.sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.sum a { display: block; background: var(--surface); border: 1px solid var(--rule); border-top: 5px solid var(--lc); border-radius: 12px; padding: 16px 20px 18px; text-decoration: none; color: var(--text); }
+.sum a:hover { border-color: var(--lc); }
+.sum h2 { font: 700 1rem/1.3 var(--body); letter-spacing: 0; }
+.sum dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0; }
+.sum dt { font: 600 1.9rem/1 var(--display); color: var(--ink); letter-spacing: -0.02em; }
+.sum dd { margin: 5px 0 0; font-size: 14.5px; line-height: 1.4; }
+.sum-tag { font-size: 13.5px; font-weight: 700; color: var(--muted); margin: 0 0 10px !important; }
+.first { background: var(--surface); border: 1px solid var(--rule); border-left: 6px solid var(--amber); border-radius: 12px; padding: 18px 22px 20px; }
+.first h2 { font: 700 1.05rem/1.3 var(--body); letter-spacing: 0; }
+.setup { margin: 14px 0 0; display: grid; grid-template-columns: 170px minmax(0, 1fr); border-top: 1px solid var(--rule); }
+.setup dt, .setup dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.setup dt { font-weight: 700; color: var(--ink); font-size: 15px; padding-right: 14px; }
+.tbl { margin-top: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow-x: auto; }
+.bt { width: 100%; border-collapse: collapse; font-size: 15px; }
+.bt caption { text-align: left; font-weight: 700; color: var(--ink); padding: 14px 16px 8px; }
+.bt th, .bt td { padding: 9px 12px; text-align: right; border-top: 1px solid var(--rule-soft); }
+.bt thead th { font-size: 13px; font-weight: 600; color: var(--muted); vertical-align: bottom; line-height: 1.3; }
+.bt tbody th { font-weight: 600; color: var(--ink); }
+.bt th:first-child { text-align: left; padding-left: 16px; min-width: 206px; } .bt td { white-space: nowrap; } .bt td:last-child, .bt th:last-child { padding-right: 16px; }
+.bt .pick th, .bt .pick td { background: #fff7e6; font-weight: 700; color: var(--ink); }
+.bt small { display: block; font-weight: 500; color: var(--muted); font-size: 13px; }
+.fig { margin-top: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 14px 10px; }
+.fig svg { width: 100%; height: auto; display: block; }
+.fig .ax { font: 500 12.5px var(--body); fill: var(--muted); } .fig .lab { font: 700 12.5px var(--body); fill: var(--ink); }
+.fig.narrow { display: none; }
+.figcap { font-weight: 700; color: var(--ink); margin-top: 22px !important; }
+.read { background: #fff7e6; border-left: 4px solid var(--amber); border-radius: 0 8px 8px 0; padding: 12px 16px; color: var(--ink); }
+.code { background: var(--ink); color: #e6edf7; border-radius: 10px; padding: 14px 16px; font: 500 14px/1.6 ui-monospace, Consolas, monospace; overflow-x: auto; margin-top: 12px; white-space: pre; }
+.files { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.files li { margin: 0; }
+.files a { display: inline-block; font-weight: 700; font-size: 14.5px; text-decoration: none; color: var(--ink); border: 1.5px solid var(--rule); background: var(--surface); border-radius: 8px; padding: 9px 13px; min-height: 40px; }
+.files a:hover { border-color: var(--ink); }
+.up { color: #a8430f; font-weight: 700; } .dn { color: #00705a; font-weight: 700; }
+@media (max-width: 880px) { .bt .opt { display: none; } }
+@media (max-width: 700px) {
+  .fig.wide { display: none; } .fig.narrow { display: block; }
+  .bt .opt { display: none; } .bt { font-size: 14px; } .bt th, .bt td { padding-inline: 8px; } .bt th:first-child { min-width: 0; padding-left: 12px; } .bt td { white-space: normal; } .bt th, .bt td { padding-inline: 6px; } .bt td:last-child, .bt th:last-child { padding-right: 12px; } .bt tbody small { display: none; }
+  .sum { grid-template-columns: minmax(0, 1fr); }
+  .setup { grid-template-columns: minmax(0, 1fr); } .setup dt { border-bottom: 0; padding-bottom: 0; } .setup dd { padding-top: 2px; }
+  .top .cta.keep { display: inline-block; padding: 8px 12px; font-size: 14.5px; }
+}
+@media (max-width: 400px) { .bt { font-size: 13px; } .bt thead th { font-size: 12px; overflow-wrap: anywhere; } .bt th, .bt td { padding-inline: 4px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><span class="mark" aria-hidden="true">MZ</span>Md. Zubayer</a>
+<a class="cta keep" href="../#cases">Back to the portfolio</a>
+</div></header>
+<main id="main">
+<div class="bm-head"><div class="wrap">
+<p class="tag">Synthetic data. Not company results.</p>
+<h1>How I test a churn model and a demand forecast</h1>
+<p>The models I run at work are trained on company data, so their results stay private. This page applies the same testing method to simulated data that anyone can re-run. Every number below was produced by the two scripts linked at the end.</p>
+<p class="jump"><a href="#churn">Churn model</a><a href="#forecast">Demand forecast</a><a href="#run">Run it yourself</a></p>
+</div></div>
+<div class="wrap bm">
+<p class="sum-tag">The short version. Synthetic benchmark results, not company results.</p>
+<div class="sum">
+<a href="#churn" style="--lc:#00a886"><h2>Churn prediction</h2><dl><div><dt>4.3x</dt><dd>better than calling merchants at random</dd></div><div><dt>46.2%</dt><dd>of each week's top 10% went on to leave</dd></div></dl></a>
+<a href="#forecast" style="--lc:#f47230"><h2>Demand forecasting</h2><dl><div><dt>47%</dt><dd>lower weekly error than last month's volume</dd></div><div><dt>5.7%</dt><dd>weekly error (WAPE), 17 weeks ahead</dd></div></dl></a>
+</div>
+<div class="first">
+<h2>Read this first</h2>
+<ul>
+<li>The merchants and hubs are simulated. The results show that the testing method is sound. They say nothing about how the models perform at CarryBee.</li>
+<li>I wrote both the simulator and the models, so the models have an easier job here than on real data. To keep the test honest, part of each simulation is hidden from them: merchants who leave with no warning, local disruptions at hubs, and festivals that are stronger or weaker each year.</li>
+<li>Nothing was tuned on the test periods. The model and the cut-offs were chosen on earlier periods, then applied once.</li>
+</ul>
+</div>
+
+<section id="churn">
+<h2>Churn model: which merchants are about to stop ordering</h2>
+<dl class="setup">
+<dt>Data</dt><dd>6,000 simulated merchants over 540 days, which is 3.24 million merchant-days of orders, failed deliveries and returns.</dd>
+<dt>Churned means</dt><dd>30 days in a row with no order.</dd>
+<dt>What is predicted</dt><dd>Whether that silence starts by the end of the next 30 days. It may already have started: in 32% of the positive cases the merchant never ordered again after the scoring day. Its last order was within the past 14 days, so on that day nobody could yet know it was the last.</dd>
+<dt>Who is scored</dt><dd>Every merchant with an order in the last 14 days and at least 28 days as a customer, once a week. One row is one merchant in one week: a merchant-week.</dd>
+<dt>Inputs</dt><dd>11, all taken from the merchant's own history up to the scoring day: the drop in orders, days since the last order, active days, failed deliveries, returns, size and time as a customer.</dd>
+<dt>Split by time</dt><dd>Trained on the first 27 weeks (85,138 merchant-weeks). Model and cut-offs chosen on 9 later weeks (26,625). Tested once on the final 8 weeks. The blocks are 60 days apart, so every training outcome was known before the next block began.</dd>
+<dt>Test set</dt><dd>22,502 merchant-weeks from 3,194 merchants. 2,423 of those merchant-weeks are positive, and they come from 673 merchants, because a merchant on its way out is scored in more than one week. The figures below count merchant-weeks unless they say otherwise.</dd>
+</dl>
+
+<h3>Does the model beat a simple rule?</h3>
+<p>The account team can call about one merchant in ten each week. So the top 10% is picked inside each week, as the team would work it, and the test is how many of those really leave.</p>
+<div class="tbl"><table class="bt">
+<caption>Test weeks. 10.8% of merchant-weeks ended in churn.</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Left, among each week's top 10%</th><th scope="col">Share of all churn cases reached</th><th scope="col">Against no model</th><th scope="col" class="opt">ROC AUC</th><th scope="col" class="opt">PR AUC</th></tr></thead>
+<tbody>
+<tr><th scope="row">No model: any 10%</th><td>10.8%</td><td>10.0%</td><td>1.0x</td><td class="opt">0.500</td><td class="opt">0.108</td></tr>
+<tr><th scope="row">Rule: longest since the last order</th><td>32.5%</td><td>30.1%</td><td>3.0x</td><td class="opt">0.671</td><td class="opt">0.225</td></tr>
+<tr><th scope="row">Rule: biggest drop in orders <small>the best simple rule</small></th><td>39.4%</td><td>36.5%</td><td>3.7x</td><td class="opt">0.714</td><td class="opt">0.269</td></tr>
+<tr><th scope="row">Logistic regression</th><td>35.6%</td><td>33.1%</td><td>3.3x</td><td class="opt">0.709</td><td class="opt">0.296</td></tr>
+<tr class="pick"><th scope="row">Gradient boosting <small>chosen on the earlier weeks</small></th><td>46.2%</td><td>42.9%</td><td>4.3x</td><td class="opt">0.768</td><td class="opt">0.457</td></tr>
+</tbody></table></div>
+<p class="read">With no model, 11 of every 100 calls in a week reach a merchant who is about to leave. The best simple rule makes it 39. The model makes it 46, and its lists reach 43% of all churn cases. Counting each merchant once: 486 of the 673 merchants who left (72%) were on the list in at least one week while they were on their way out.</p>
+<p>Week by week across the 8 test weeks, that 46% ranged from 42% to 51%. The logistic model lost to the simple rule at the top of the list. I report it because a benchmark that only shows winners is not a benchmark.</p>
+
+<p class="figcap">Share of merchant-weeks that ended in churn, by risk score</p>
+<div class="fig wide"><svg viewBox="0 0 680 280" role="img" aria-label="Share of merchant-weeks that ended in churn, by tenth of each week's list. The top tenth: 46.2%. Overall: 10.8%."><line x1="44" x2="668" y1="234" y2="234" stroke="#e9edf2"/><text x="36" y="238" text-anchor="end" class="ax">0%</text><line x1="44" x2="668" y1="191.6" y2="191.6" stroke="#e9edf2"/><text x="36" y="195.6" text-anchor="end" class="ax">10%</text><line x1="44" x2="668" y1="149.2" y2="149.2" stroke="#e9edf2"/><text x="36" y="153.2" text-anchor="end" class="ax">20%</text><line x1="44" x2="668" y1="106.79999999999998" y2="106.79999999999998" stroke="#e9edf2"/><text x="36" y="110.79999999999998" text-anchor="end" class="ax">30%</text><line x1="44" x2="668" y1="64.39999999999998" y2="64.39999999999998" stroke="#e9edf2"/><text x="36" y="68.39999999999998" text-anchor="end" class="ax">40%</text><line x1="44" x2="668" y1="22" y2="22" stroke="#e9edf2"/><text x="36" y="26" text-anchor="end" class="ax">50%</text><path d="M47 234V42.26430155210642a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 1: 46.2% left (1,041 of 2,255 merchant-weeks)</title></path><text x="75.2" y="251" text-anchor="middle" class="ax">Top 10%</text><text x="75.2" y="32.26430155210642" text-anchor="middle" class="lab">46.2%</text><path d="M109.4 234V171.43858093126386a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 2: 15.7% left (354 of 2,255 merchant-weeks)</title></path><text x="137.6" y="251" text-anchor="middle" class="ax">2</text><text x="137.6" y="161.43858093126386" text-anchor="middle" class="lab">15.7%</text><path d="M171.8 234V196.01420959147424a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 3: 9.9% left (223 of 2,252 merchant-weeks)</title></path><text x="200" y="251" text-anchor="middle" class="ax">3</text><path d="M234.2 234V206.1528888888889a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 4: 7.5% left (169 of 2,250 merchant-weeks)</title></path><text x="262.4" y="251" text-anchor="middle" class="ax">4</text><path d="M296.6 234V214.81102712316584a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 5: 5.5% left (123 of 2,249 merchant-weeks)</title></path><text x="324.8" y="251" text-anchor="middle" class="ax">5</text><path d="M359 234V214.05691418408182a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 6: 5.6% left (127 of 2,249 merchant-weeks)</title></path><text x="387.2" y="251" text-anchor="middle" class="ax">6</text><path d="M421.4 234V217.45042240995997a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 7: 4.8% left (109 of 2,249 merchant-weeks)</title></path><text x="449.59999999999997" y="251" text-anchor="middle" class="ax">7</text><path d="M483.8 234V218.58159181858605a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 8: 4.6% left (103 of 2,249 merchant-weeks)</title></path><text x="512" y="251" text-anchor="middle" class="ax">8</text><path d="M546.2 234V222.33822874944372a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 9: 3.7% left (83 of 2,247 merchant-weeks)</title></path><text x="574.4000000000001" y="251" text-anchor="middle" class="ax">9</text><path d="M608.6 234V220.82866043613708a4 4 0 0 1 4-4h48.4a4 4 0 0 1 4 4V234z" fill="#00a886"><title>Tenth 10: 4.0% left (91 of 2,247 merchant-weeks)</title></path><text x="636.8000000000001" y="251" text-anchor="middle" class="ax">10</text><line x1="44" x2="668" y1="188.34396942494" y2="188.34396942494" stroke="#0b1526" stroke-width="1.5" stroke-dasharray="6 4"/><text x="668" y="181.34396942494" text-anchor="end" class="lab">All merchant-weeks: 10.8%</text><text x="356" y="274" text-anchor="middle" class="ax">Each week's list in tenths, highest risk score first</text></svg></div><div class="fig narrow"><svg viewBox="0 0 380 260" role="img" aria-label="Share of merchant-weeks that ended in churn, by tenth of each week's list. The top tenth: 46.2%. Overall: 10.8%."><line x1="44" x2="368" y1="214" y2="214" stroke="#e9edf2"/><text x="36" y="218" text-anchor="end" class="ax">0%</text><line x1="44" x2="368" y1="175.6" y2="175.6" stroke="#e9edf2"/><text x="36" y="179.6" text-anchor="end" class="ax">10%</text><line x1="44" x2="368" y1="137.2" y2="137.2" stroke="#e9edf2"/><text x="36" y="141.2" text-anchor="end" class="ax">20%</text><line x1="44" x2="368" y1="98.79999999999998" y2="98.79999999999998" stroke="#e9edf2"/><text x="36" y="102.79999999999998" text-anchor="end" class="ax">30%</text><line x1="44" x2="368" y1="60.39999999999998" y2="60.39999999999998" stroke="#e9edf2"/><text x="36" y="64.39999999999998" text-anchor="end" class="ax">40%</text><line x1="44" x2="368" y1="22" y2="22" stroke="#e9edf2"/><text x="36" y="26" text-anchor="end" class="ax">50%</text><path d="M47 214V40.72993348115298a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 1: 46.2% left (1,041 of 2,255 merchant-weeks)</title></path><text x="60.2" y="231" text-anchor="middle" class="ax">Top</text><text x="60.2" y="30.729933481152983" text-anchor="middle" class="lab">46.2%</text><path d="M79.4 214V157.7179600886918a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 2: 15.7% left (354 of 2,255 merchant-weeks)</title></path><text x="92.60000000000001" y="231" text-anchor="middle" class="ax">2</text><text x="92.60000000000001" y="147.7179600886918" text-anchor="middle" class="lab">15.7%</text><path d="M111.8 214V179.97513321492008a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 3: 9.9% left (223 of 2,252 merchant-weeks)</title></path><text x="125" y="231" text-anchor="middle" class="ax">3</text><path d="M144.2 214V189.15733333333333a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 4: 7.5% left (169 of 2,250 merchant-weeks)</title></path><text x="157.39999999999998" y="231" text-anchor="middle" class="ax">4</text><path d="M176.6 214V196.99866607381057a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 5: 5.5% left (123 of 2,249 merchant-weeks)</title></path><text x="189.79999999999998" y="231" text-anchor="middle" class="ax">5</text><path d="M209 214V196.3156958648288a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 6: 5.6% left (127 of 2,249 merchant-weeks)</title></path><text x="222.2" y="231" text-anchor="middle" class="ax">6</text><path d="M241.39999999999998 214V199.38906180524677a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 7: 4.8% left (109 of 2,249 merchant-weeks)</title></path><text x="254.59999999999997" y="231" text-anchor="middle" class="ax">7</text><path d="M273.79999999999995 214V200.41351711871943a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 8: 4.6% left (103 of 2,249 merchant-weeks)</title></path><text x="286.99999999999994" y="231" text-anchor="middle" class="ax">8</text><path d="M306.2 214V203.81575433911883a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 9: 3.7% left (83 of 2,247 merchant-weeks)</title></path><text x="319.4" y="231" text-anchor="middle" class="ax">9</text><path d="M338.59999999999997 214V202.44859813084113a4 4 0 0 1 4-4h18.4a4 4 0 0 1 4 4V214z" fill="#00a886"><title>Tenth 10: 4.0% left (91 of 2,247 merchant-weeks)</title></path><text x="351.79999999999995" y="231" text-anchor="middle" class="ax">10</text><line x1="44" x2="368" y1="172.6511421207004" y2="172.6511421207004" stroke="#0b1526" stroke-width="1.5" stroke-dasharray="6 4"/><text x="368" y="165.6511421207004" text-anchor="end" class="lab">All merchant-weeks: 10.8%</text><text x="206" y="254" text-anchor="middle" class="ax">Each week's list in tenths, highest risk score first</text></svg></div>
+
+<h3>Do the risk bands hold up?</h3>
+<p>The sales team works from three bands. The cut-offs were fixed on the earlier weeks and applied unchanged to the test weeks.</p>
+<div class="tbl"><table class="bt">
+<thead><tr><th scope="col">Band</th><th scope="col">Share of merchant-weeks</th><th scope="col">Model expected to leave</th><th scope="col">Actually left</th><th scope="col">Share of all churn cases</th></tr></thead>
+<tbody><tr><th scope="row">High</th><td>10.1%</td><td>43.1%</td><td>46.0%</td><td>43.3%</td></tr><tr><th scope="row">Medium</th><td>19.5%</td><td>12.4%</td><td>12.9%</td><td>23.4%</td></tr><tr><th scope="row">Low</th><td>70.3%</td><td>5.0%</td><td>5.1%</td><td>33.3%</td></tr></tbody></table></div>
+<p>Expected and actual rates agree within 3 points in every band, so a score can be read as a probability. A High band merchant is about 9 times as likely to leave as a Low band one.</p>
+
+<h3>How one score is explained</h3>
+<p>Merchant 1,179 is the middle merchant of the High band in the last test week, picked by that rule before I looked at it. The average merchant's risk is 11%. This one scored 36%.</p>
+<div class="tbl"><table class="bt">
+<thead><tr><th scope="col">Reason</th><th scope="col">Effect on the risk</th></tr></thead>
+<tbody><tr><th scope="row">0 orders in the last 7 days, against 1 a week before that</th><td class="up">+17.8 points</td></tr><tr><th scope="row">A small account: about 2 orders a week, so quiet weeks are normal for it</th><td class="dn">−10.1 points</td></tr><tr><th scope="row">Ordered on 2 of the last 14 days</th><td class="up">+8.3 points</td></tr><tr><th scope="row">Failed deliveries: 0% in the last 14 days, 29% before</th><td class="up">+7.8 points</td></tr>
+<tr><th scope="row">Everything else</th><td class="up">+1.3 points</td></tr>
+<tr class="pick"><th scope="row">Average merchant 10.8%, plus the above</th><td>35.9%</td></tr></tbody></table></div>
+<p>Each effect is a SHAP value on the probability scale: the average change in predicted risk when that reason takes this merchant's value, over every combination of the other reasons. With 11 inputs there are 2,048 combinations, so they are computed exactly, against 300 training rows as the reference. The effects are signed, and together they add up exactly to the score. This merchant did go on to leave.</p>
+
+<h3>What this does not show</h3>
+<ul>
+<li>33% of churn cases sat in the Low band. Merchants who leave with no warning are part of the simulation, and no model finds them.</li>
+<li>Even at the top of the list, more than half of the merchants stay. It is a call list, not a verdict.</li>
+<li>Real merchants respond to prices, competitors and seasons that are not simulated here.</li>
+</ul>
+</section>
+
+<section id="forecast">
+<h2>Demand forecast: parcels per hub, 17 weeks ahead</h2>
+<dl class="setup">
+<dt>Data</dt><dd>30 simulated hubs with daily parcel counts for three years, 1 Jul 2023 to 30 Jun 2026. The average hub handled about 955 parcels a day in the last year.</dd>
+<dt>What moves demand</dt><dd>Growth that drifts, a weekday pattern, lifts at the start and end of each month, two festivals a year whose dates move, two sale days, local disruptions and noise.</dd>
+<dt>Forecasts</dt><dd>Each forecast covers the next 17 weeks and uses only the days before it. Forecast dates are four weeks apart.</dd>
+<dt>Choosing</dt><dd>4 dates, 22 Apr 2025 to 15 Jul 2025, choose between the candidates. Their last outcome falls on 11 Nov 2025.</dd>
+<dt>Reporting</dt><dd>5 later dates, 11 Nov 2025 to 3 Mar 2026, report the result: 2,550 hub-weeks. The first of them is made once every outcome used for choosing is already known, so the choice sees nothing from the reporting period.</dd>
+<dt>Error measure</dt><dd>WAPE on weekly totals: the total miss, up or down, as a share of total parcels. Weekly, because agents are planned by the week.</dd>
+</dl>
+
+<h3>Does the model beat last month's volume?</h3>
+<div class="tbl"><table class="bt">
+<caption>Reporting dates. Lower is better.</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Weekly error</th><th scope="col" class="opt">Weeks 1 to 4</th><th scope="col" class="opt">Weeks 5 to 8</th><th scope="col" class="opt">Weeks 9 to 13</th><th scope="col">Weeks 14 to 17</th><th scope="col" class="opt">Daily error</th><th scope="col" class="opt">Bias</th><th scope="col">Against the baseline</th></tr></thead>
+<tbody><tr><th scope="row">Last month carried forward <small>the baseline</small></th><td>10.7%</td><td class="opt">8.2%</td><td class="opt">8.9%</td><td class="opt">11.5%</td><td>13.8%</td><td class="opt">25.1%</td><td class="opt">+3.2%</td><td></td></tr><tr><th scope="row">Last four of each weekday</th><td>10.7%</td><td class="opt">8.2%</td><td class="opt">8.9%</td><td class="opt">11.5%</td><td>13.8%</td><td class="opt">15.1%</td><td class="opt">+3.2%</td><td>Same</td></tr><tr><th scope="row">Candidate A: trend and weekday</th><td>12.4%</td><td class="opt">8.9%</td><td class="opt">10.7%</td><td class="opt">13.8%</td><td>15.8%</td><td class="opt">15.9%</td><td class="opt">+6.6%</td><td>16% higher</td></tr><tr class="pick"><th scope="row">Candidate B: calendar model <small>chosen on the earlier dates</small></th><td>5.7%</td><td class="opt">4.4%</td><td class="opt">5.0%</td><td class="opt">6.0%</td><td>7.1%</td><td class="opt">8.7%</td><td class="opt">+0.2%</td><td>47% lower</td></tr></tbody></table></div>
+<p class="read">Carrying last month forward misses by 10.7% of weekly volume. The chosen model misses by 5.7%, which is 47% lower. On a hub of about 955 parcels a day, that is a typical miss of 53 parcels a day against 100.</p>
+
+<p class="figcap">Weekly error, by how far ahead the forecast looks</p>
+<div class="fig wide"><svg viewBox="0 0 680 290" role="img" aria-label="Weekly forecast error by how far ahead, for the baseline and the two candidates. The table below has every figure."><line x1="44" x2="530" y1="244" y2="244" stroke="#e9edf2"/><text x="36" y="248" text-anchor="end" class="ax">0%</text><line x1="44" x2="530" y1="206" y2="206" stroke="#e9edf2"/><text x="36" y="210" text-anchor="end" class="ax">3%</text><line x1="44" x2="530" y1="168" y2="168" stroke="#e9edf2"/><text x="36" y="172" text-anchor="end" class="ax">6%</text><line x1="44" x2="530" y1="130" y2="130" stroke="#e9edf2"/><text x="36" y="134" text-anchor="end" class="ax">9%</text><line x1="44" x2="530" y1="92" y2="92" stroke="#e9edf2"/><text x="36" y="96" text-anchor="end" class="ax">12%</text><line x1="44" x2="530" y1="54.00000000000003" y2="54.00000000000003" stroke="#e9edf2"/><text x="36" y="58.00000000000003" text-anchor="end" class="ax">15%</text><line x1="44" x2="530" y1="16" y2="16" stroke="#e9edf2"/><text x="36" y="20" text-anchor="end" class="ax">18%</text><text x="58" y="261" text-anchor="middle" class="ax">Weeks 1 to 4</text><text x="210.66666666666666" y="261" text-anchor="middle" class="ax">Weeks 5 to 8</text><text x="363.3333333333333" y="261" text-anchor="middle" class="ax">Weeks 9 to 13</text><text x="516" y="261" text-anchor="middle" class="ax">Weeks 14 to 17</text><text x="287" y="284" text-anchor="middle" class="ax">How far ahead the forecast looks</text><path d="M58 139.6L210.66666666666666 130.7L363.3333333333333 98.8L516 69.3" fill="none" stroke="#6b7686" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="139.6" r="4.5" fill="#6b7686" stroke="#fff" stroke-width="2"><title>Last month carried forward, weeks 1 to 4: 8.2%</title></circle><circle cx="210.66666666666666" cy="130.7" r="4.5" fill="#6b7686" stroke="#fff" stroke-width="2"><title>Last month carried forward, weeks 5 to 8: 8.9%</title></circle><circle cx="363.3333333333333" cy="98.8" r="4.5" fill="#6b7686" stroke="#fff" stroke-width="2"><title>Last month carried forward, weeks 9 to 13: 11.5%</title></circle><circle cx="516" cy="69.3" r="4.5" fill="#6b7686" stroke="#fff" stroke-width="2"><title>Last month carried forward, weeks 14 to 17: 13.8%</title></circle><text x="542" y="73.2628305551155" class="lab"><tspan fill="#6b7686">&#9679;</tspan> Baseline 13.8%</text><path d="M58 131.3L210.66666666666666 108.4L363.3333333333333 68.8L516 44.5" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="131.3" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Candidate A: trend and weekday, weeks 1 to 4: 8.9%</title></circle><circle cx="210.66666666666666" cy="108.4" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Candidate A: trend and weekday, weeks 5 to 8: 10.7%</title></circle><circle cx="363.3333333333333" cy="68.8" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Candidate A: trend and weekday, weeks 9 to 13: 13.8%</title></circle><circle cx="516" cy="44.5" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Candidate A: trend and weekday, weeks 14 to 17: 15.8%</title></circle><text x="542" y="48.45688018837498" class="lab"><tspan fill="#257de0">&#9679;</tspan> Candidate A 15.8%</text><path d="M58 187.8L210.66666666666666 180.6L363.3333333333333 167.4L516 154.0" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="187.8" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>Candidate B: calendar model, weeks 1 to 4: 4.4%</title></circle><circle cx="210.66666666666666" cy="180.6" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>Candidate B: calendar model, weeks 5 to 8: 5.0%</title></circle><circle cx="363.3333333333333" cy="167.4" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>Candidate B: calendar model, weeks 9 to 13: 6.0%</title></circle><circle cx="516" cy="154.0" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>Candidate B: calendar model, weeks 14 to 17: 7.1%</title></circle><text x="542" y="157.98315955671285" class="lab"><tspan fill="#f47230">&#9679;</tspan> Candidate B 7.1%</text></svg></div><div class="fig narrow"><svg viewBox="0 0 380 270" role="img" aria-label="Weekly forecast error by how far ahead, for the baseline and the two candidates. The table below has every figure."><line x1="44" x2="258" y1="224" y2="224" stroke="#e9edf2"/><text x="36" y="228" text-anchor="end" class="ax">0%</text><line x1="44" x2="258" y1="189.33333333333331" y2="189.33333333333331" stroke="#e9edf2"/><text x="36" y="193.33333333333331" text-anchor="end" class="ax">3%</text><line x1="44" x2="258" y1="154.66666666666666" y2="154.66666666666666" stroke="#e9edf2"/><text x="36" y="158.66666666666666" text-anchor="end" class="ax">6%</text><line x1="44" x2="258" y1="120" y2="120" stroke="#e9edf2"/><text x="36" y="124" text-anchor="end" class="ax">9%</text><line x1="44" x2="258" y1="85.33333333333331" y2="85.33333333333331" stroke="#e9edf2"/><text x="36" y="89.33333333333331" text-anchor="end" class="ax">12%</text><line x1="44" x2="258" y1="50.66666666666666" y2="50.66666666666666" stroke="#e9edf2"/><text x="36" y="54.66666666666666" text-anchor="end" class="ax">15%</text><line x1="44" x2="258" y1="16" y2="16" stroke="#e9edf2"/><text x="36" y="20" text-anchor="end" class="ax">18%</text><text x="58" y="241" text-anchor="middle" class="ax">1-4</text><text x="120" y="241" text-anchor="middle" class="ax">5-8</text><text x="182" y="241" text-anchor="middle" class="ax">9-13</text><text x="244" y="241" text-anchor="middle" class="ax">14-17</text><text x="151" y="264" text-anchor="middle" class="ax">Weeks ahead</text><path d="M58 128.7L120 120.6L182 91.5L244 64.6" fill="none" stroke="#6b7686" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="128.7" r="4.5" fill="#6b7686" stroke="#fff" stroke-width="2"><title>Last month carried forward, weeks 1 to 4: 8.2%</title></circle><circle cx="120" cy="120.6" r="4.5" fill="#6b7686" stroke="#fff" stroke-width="2"><title>Last month carried forward, weeks 5 to 8: 8.9%</title></circle><circle cx="182" cy="91.5" r="4.5" fill="#6b7686" stroke="#fff" stroke-width="2"><title>Last month carried forward, weeks 9 to 13: 11.5%</title></circle><circle cx="244" cy="64.6" r="4.5" fill="#6b7686" stroke="#fff" stroke-width="2"><title>Last month carried forward, weeks 14 to 17: 13.8%</title></circle><text x="270" y="68.59065243624573" class="lab"><tspan fill="#6b7686">&#9679;</tspan> Baseline 13.8%</text><path d="M58 121.2L120 100.3L182 64.2L244 42.0" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="121.2" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Candidate A: trend and weekday, weeks 1 to 4: 8.9%</title></circle><circle cx="120" cy="100.3" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Candidate A: trend and weekday, weeks 5 to 8: 10.7%</title></circle><circle cx="182" cy="64.2" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Candidate A: trend and weekday, weeks 9 to 13: 13.8%</title></circle><circle cx="244" cy="42.0" r="4.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Candidate A: trend and weekday, weeks 14 to 17: 15.8%</title></circle><text x="270" y="45.96066262799121" class="lab"><tspan fill="#257de0">&#9679;</tspan> A 15.8%</text><path d="M58 172.8L120 166.2L182 154.2L244 141.9" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58" cy="172.8" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>Candidate B: calendar model, weeks 1 to 4: 4.4%</title></circle><circle cx="120" cy="166.2" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>Candidate B: calendar model, weeks 5 to 8: 5.0%</title></circle><circle cx="182" cy="154.2" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>Candidate B: calendar model, weeks 9 to 13: 6.0%</title></circle><circle cx="244" cy="141.9" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>Candidate B: calendar model, weeks 14 to 17: 7.1%</title></circle><text x="270" y="145.8793736306854" class="lab"><tspan fill="#f47230">&#9679;</tspan> B 7.1%</text></svg></div>
+<p>Error grows with distance for every method. The chosen model goes from 4.4% in the first month to 7.1% in the fourth. The baseline goes from 8.2% to 13.8%.</p>
+
+<h3>Two results I did not expect</h3>
+<ul>
+<li><b>Candidate A did worse than the baseline.</b> On the choosing dates it missed by 16.0%, against 5.9% for Candidate B and 14.7% for last month carried forward, so B was chosen. On the reporting dates A missed by 12.4%, again more than the baseline. Extending the recent trend for 17 weeks compounds its own error: it ran 6.6% too high.</li>
+<li><b>The likely range was too narrow.</b> I built a range from past misses that should hold 80% of outcomes. It held 72% of the 2,550 hub-weeks checked. Past misses do not anticipate a disruption or an unusually strong festival. The range was about 8% either side in weeks 1 to 4 and 10% in weeks 14 to 17. In planning, this is the case for staffing to the top of the range in festival months, which <a href="../planner/">the planner</a> lets you do.</li>
+</ul>
+
+<h3>What this does not show</h3>
+<ul>
+<li>The calendar model was told the festival dates, as a planner would be. It was not told how strong each festival would be.</li>
+<li>Real demand moves for reasons no simulator has: a large client leaving, a price change, a new competitor.</li>
+</ul>
+</section>
+
+<section id="run">
+<h2>Run it yourself</h2>
+<p>Both scripts are plain Python and finish in under a minute. The random seed is fixed (20261223), so you get the same numbers.</p>
+<div class="code">pip install -r requirements.txt
+python churn_benchmark.py
+python forecast_benchmark.py</div>
+<ul class="files">
+<li><a href="churn_benchmark.py" download>churn_benchmark.py</a></li><li><a href="forecast_benchmark.py" download>forecast_benchmark.py</a></li><li><a href="requirements.txt" download>requirements.txt</a></li><li><a href="churn.json" download>Churn results (JSON)</a></li><li><a href="forecast.json" download>Forecast results (JSON)</a></li>
+</ul>
+<p>The numbers on this page were produced with Python 3.11, numpy 2.3, pandas 3.0 and scikit-learn 1.7.</p>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><span>Md. Zubayer, Dhaka, Bangladesh</span><span><a href="../">Back to the portfolio</a></span></div></footer>
+</body>
+</html>
