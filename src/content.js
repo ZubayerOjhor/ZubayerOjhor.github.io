@@ -7,7 +7,7 @@ exports.site = {
   domain: "zubayerojhor.me",
   // Set to true once the domain is registered and pointing at GitHub Pages. Until then the site is served
   // from the github.io address and no CNAME file is written, so that address keeps working.
-  domainLive: false,
+  domainLive: true,
   get url() { return this.domainLive ? "https://zubayerojhor.me" : "https://zubayerojhor.github.io"; },
   title: "Md. Zubayer | Analytics leader with hands-on engineering depth",
   description:
