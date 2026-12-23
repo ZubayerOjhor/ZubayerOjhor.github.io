@@ -134,20 +134,20 @@ const project = (p) => `<article class="proj${p.tall ? " tall" : ""}${p.flagship
 </div></article>`;
 const pathItem = (r) => `<li><span class="when">${e(r.when)}</span><div><b>${e(r.role)}</b><span>${e(r.org)}</span>${r.note ? `<em>${e(r.note)}</em>` : ""}</div></li>`;
 const navLinks = `<a href="#impact">Results</a><a href="#cases">Case studies</a><a href="#work">All work</a><a href="#map">Data engineering</a><a href="#projects">Projects</a><a href="#leading">Leadership</a><a href="#about">About</a>`;
-/* results: one row per theme. A lead figure drawn as before and after, then three results as stops on that theme's line. */
+/* results: one card per theme. A lead figure drawn as before and after, one more result, and the rest behind "View more". */
 const R = C.results, M = C.method, P = C.platform, W = C.work;
-const theme = (t) => `<article class="res-row" style="--lc:${COL[t.line]}">
-<div class="res-lead">
+const resItem = (it) => `<li><p class="res-v">${e(it.v)}</p><h4>${it.case ? `<a href="#case-${it.case}" data-case="${it.case}">${e(it.t)}</a>` : e(it.t)}</h4><p class="res-d">${e(it.d)}</p><p class="own">${e(it.own)}</p></li>`;
+const theme = (t) => `<article class="res-card" style="--lc:${COL[t.line]}">
 <h3><i aria-hidden="true"></i>${e(t.name)}</h3>
 <p class="res-big"><span data-count="${t.big}">${t.big}</span>${e(t.unit)}</p>
 <p class="res-big-l">${e(t.bigLabel)}</p>
-<div class="cmp" role="img" aria-label="${e(t.bars.map(([l, , v]) => l + ": " + v).join(". "))}">${t.bars.map(([l, w, v], i) => `<div class="${i ? "now" : "was"}"><span>${e(l)}</span><i><b style="--w:${w}%"></b></i><em>${e(v)}</em></div>`).join("")}</div>
+<div class="cmp" role="img" aria-label="${e(t.bars.map(([l, , v]) => l + ": " + v).join(". "))}">${t.bars.map(([l, w, v], i) => `<div class="${i ? "now" : "was"}"><span>${e(l)}</span><i><b style="--w:${w}%"></b></i><em>${e(v)}</em></div>`).join("")}</div>${t.barsNote ? `\n<p class="cmp-note">${e(t.barsNote)}</p>` : ""}
 <p class="res-note">${e(t.note)}${t.case ? ` <a href="#case-${t.case}" data-case="${t.case}" aria-label="How this was done: ${e(t.bigLabel)}">How this was done</a>` : ""}</p>
-</div>
-<div class="res-stops">
-<ol>${t.items.map((it) => `<li><p class="res-v">${e(it.v)}</p><h4>${e(it.t)}</h4><p class="res-d">${e(it.d)}</p><p class="own">${e(it.own)}</p>${it.case ? `<a href="#case-${it.case}" data-case="${it.case}" aria-label="How this was done: ${e(it.t)}">How this was done</a>` : ""}</li>`).join("")}</ol>
+<ul class="res-list">${resItem(t.items[0])}</ul>
+<details class="res-more"><summary>View ${t.items.length - 1} more results</summary>
+<ul class="res-list">${t.items.slice(1).map(resItem).join("")}</ul>
 <p class="res-also">${e(t.also)} <a href="#work">See all work</a></p>
-</div>
+</details>
 </article>`;
 const ST = { done: "Delivered", wip: "In progress", proto: "Prototype" };
 const workCount = W.groups.reduce((n, g) => n + g.items.length, 0);

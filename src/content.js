@@ -29,8 +29,8 @@ exports.site = {
 exports.hero = {
   h1: "I build analytics systems and lead the team that runs them.",
   intro:
-    "I lead the central data team at CarryBee, part of US-Bangla Airlines Group. We find where the business is losing growth, service or money, build the fix as a data product, and follow it through with the teams that run it.",
-  chips: [["3.1x", "orders in one year"], ["80%", "pickups assigned, was 57%"], ["46%", "lower SMS cost"]],
+    "I lead a team of four analysts at CarryBee, part of US-Bangla Airlines Group. We find revenue leakage, fix service bottlenecks and support commercial growth across 250+ hubs, from the first analysis to the systems and decisions that follow.",
+  chips: [["3.1x", "company orders, year on year"], ["51% to 77%", "pickup requests collected"], ["46%", "lower weekly SMS cost"]],
   demoTitle: "Which hubs need attention today?",
 };
 
@@ -38,13 +38,13 @@ exports.hero = {
 // own = who did what. Orders and revenue are ratios from the company dashboard I run: Sep to Nov 2026 against Sep to Nov 2025.
 exports.results = {
   title: "What the work changed",
-  intro: "Real results from my work at CarryBee, by the part of the business they moved. Only the demos and model tests on this site use synthetic data.",
+  intro: "Results from my work at CarryBee, grouped by the part of the business they changed. These figures are real. Only the demos and model tests on this site use synthetic data.",
   themes: [
     {
       id: "growth", line: "sales", name: "Growth and revenue",
-      big: "3.1", unit: "x", bigLabel: "orders, year on year",
+      big: "3.1", unit: "x", bigLabel: "company orders, year on year",
       bars: [["Sep to Nov 2025", 32, "1x"], ["Sep to Nov 2026", 100, "3.1x"]],
-      note: "Net revenue grew 3.3x over the same months. Growth like this belongs to the whole company. My team supplied the analysis behind it: which accounts to win back, what target each sales team carries, and which offers pay for themselves.",
+      note: "Sep to Nov 2026 against the same months of 2025. Net revenue grew 3.3x. This is company-wide growth. My team supplied the analysis behind it: who to win back, what each sales team should target, and which offers pay for themselves.",
       items: [
         { v: "40%", t: "smaller share of parcels billed at the lowest weight rate",
           d: "I found an unusual concentration in the lightest bracket and took it to management. A heavier bracket pays a higher fee, so the fix went straight into revenue.",
@@ -60,9 +60,9 @@ exports.results = {
     },
     {
       id: "ops", line: "ops", name: "Operations and service",
-      big: "80", unit: "%", case: "pickup-monitoring", bigLabel: "of pickup requests assigned to a run, up from 57%",
-      bars: [["Before", 57, "57%"], ["After", 80, "80%"]],
-      note: "Before pickup monitoring, a request could sit unassigned all day, unseen. Now each one is followed by hub, customer and agent. Requests collected rose from 51% to 77%.",
+      big: "77", unit: "%", case: "pickup-monitoring", bigLabel: "of pickup requests collected, up from 51%",
+      bars: [["Before", 51, "51%"], ["After", 77, "77%"]],
+      note: "Before pickup monitoring, a request could sit unassigned all day, unseen. Now each one is followed by hub, customer and agent. Requests assigned to a run rose from 57% to 80%.",
       items: [
         { v: "11%", t: "lower average backlog within two months",
           d: "Each of 250+ hubs gets a daily list of its aged parcels, oldest first, and reports back on every one.",
@@ -70,8 +70,8 @@ exports.results = {
         { v: "1 to 3 days", t: "of warning before a hub falls behind",
           d: "When parcels near the backlog limit, hold rate and agent load all rise together, the chance of a service drop goes from 21% to 49%.",
           own: "Built by my team, sent to Operations twice a week", case: "early-warning" },
-        { v: "7 to 9%", t: "error on the demand forecast behind hiring plans",
-          d: "Set against what each delivery agent really carries, it shows which hubs are short and by how many people.",
+        { v: "7 to 9%", t: "error on the live demand forecast behind hiring plans",
+          d: "On company data the forecast misses by 7 to 9% of volume. Set against what each delivery agent really carries, it shows which hubs are short.",
           own: "Led by me, built by my team", case: "forecast-capacity" },
       ],
       also: "Also: transit time monitoring by stage, a 72-hour target for returns, and weekly tracking of wrongly routed parcels.",
@@ -79,17 +79,17 @@ exports.results = {
     {
       id: "fin", line: "mgmt", name: "Finance and revenue protection",
       big: "46", unit: "%", case: "sms-cost", bigLabel: "lower weekly SMS cost",
-      bars: [["Before", 100, "100"], ["After", 54, "54"]],
+      bars: [["Before", 100, "100%"], ["After", 54, "54%"]], barsNote: "Weekly SMS cost, taking the earlier level as 100%",
       note: "My team broke SMS spending down by message type. Two types made up 46% of the cost. I took that to management, and they switched both off.",
       items: [
-        { v: "500+", t: "customer accounts reconciled with Accounts every month",
-          d: "I own the monthly reconciliation and the fee adjustments that follow. Finance has one revenue history from the first day of business.",
-          own: "Owned by me", case: "revenue-assurance" },
         { v: "2", t: "system faults found behind customer payment gaps",
           d: "Failed payment entries and expired discounts were distorting what customers were paid. We traced both, and the affected accounts were corrected.",
           own: "Found by my team, fixed with Tech and Accounts", case: "revenue-assurance" },
-        { v: "1,109", t: "overdue accounts contacted in one recovery drive",
-          d: "A weekly tracker splits negative balances by cause. In the first phase, 705 of the 1,109 responded.",
+        { v: "500+", t: "customer accounts reconciled with Accounts every month",
+          d: "I own the monthly reconciliation and the fee adjustments that follow. Finance has one revenue history from the first day of business.",
+          own: "Owned by me", case: "revenue-assurance" },
+        { v: "64%", t: "of 1,109 overdue accounts responded to one recovery drive",
+          d: "A weekly tracker splits negative balances by cause. In the first phase, 705 of the 1,109 accounts contacted responded.",
           own: "Designed by my team, run with Accounts", case: "revenue-assurance" },
       ],
       also: "Also: a break-even and unit economics model, an early warning on accounts likely to fall behind, VAT and tax reconciliation, and audit data packs.",
@@ -148,7 +148,7 @@ exports.work = {
     ] },
     { name: "Operations", items: [
       ["Operations performance dashboard", "Operations", "Replaced manual operations reporting with live monitoring of hubs, divisions and delivery agents.", "done", "ops-dashboard"],
-      ["Pickup monitoring", "Operations", "Follows each pickup request by hub, customer and agent. Requests assigned rose from 57% to 80%.", "done", "pickup-monitoring"],
+      ["Pickup monitoring", "Operations", "Follows each pickup request by hub, customer and agent. Requests collected rose from 51% to 77%.", "done", "pickup-monitoring"],
       ["First-mile analytics", "Operations", "Moved inbound team tracking from hand-kept sheets to system data.", "done"],
       ["Transit time monitoring", "Operations", "Shows which stage of the first mile breaks its time limit, and where the breaks repeat.", "done"],
       ["Sorting centre to hub tracker", "Operations", "Tracks parcels that left the sorting centre but missed the hub deadline, down to the container, so missing parcels can be located.", "done"],
@@ -328,7 +328,7 @@ exports.cases = {
       "Each agent's capacity comes from their own recent work, not a flat assumption.",
       "The method was chosen by backtesting two candidate models against past months, with last month's volume as the baseline to beat.",
     ],
-    result: "Planners see where forecast load exceeds capacity, and how many agents would close the gap.",
+    result: "Planners see where forecast load exceeds capacity, and how many agents would close the gap. On company data the forecast's error is 7 to 9% of volume.",
     role: "I led the analysts who built the model, ran the backtest and designed the capacity view.",
     stack: "Python, time-series models, SQL", widget: "planner", check: "forecast",
     example: "A hub is forecast to receive 1,440 parcels a day next month. Its 20 agents carry about 60 each, so 1,200 in all. The gap is 240 a day, which is four more agents.",
@@ -357,7 +357,7 @@ exports.cases = {
       "Hubs and managers see their unassigned and uncollected requests during the day, not the next morning.",
       "A second view covers the first mile: which stage breaks its time limit, and where the breaks repeat.",
     ],
-    result: "Since launch, requests assigned to a run rose from 57% to 80%, and requests collected from 51% to 77%.",
+    result: "Since launch, requests collected rose from 51% to 77%, and requests assigned to a run from 57% to 80%.",
     role: "My team and I built it. Hub and operations managers act on it every day.",
     stack: "SQL, Python",
   },

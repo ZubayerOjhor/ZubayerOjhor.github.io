@@ -164,7 +164,7 @@
     }
     requestAnimationFrame(tick);
   }
-  document.querySelectorAll(".res-row, .feat, .proj, .lead-grid > div, .flow, .de-facts > div").forEach(function (n) {
+  document.querySelectorAll(".res-card, .feat, .proj, .lead-grid > div, .flow, .de-facts > div").forEach(function (n) {
     var i = Array.prototype.indexOf.call(n.parentNode.children, n);
     n.setAttribute("data-rise", ""); n.style.setProperty("--d", (i % 3) * 0.09 + "s");
   });

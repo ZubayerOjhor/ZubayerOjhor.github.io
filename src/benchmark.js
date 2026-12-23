@@ -143,7 +143,7 @@ exports.render = function ({ churn: C, fc: F, site: S, versions }) {
 <div class="bm-head"><div class="wrap">
 <p class="tag">Synthetic data. Not company results.</p>
 <h1>How I test a churn model and a demand forecast</h1>
-<p>The models I run at work are trained on company data, so their results stay private. This page applies the same testing method to simulated data that anyone can re-run. Every number below was produced by the two scripts linked at the end.</p>
+<p>The models I run at work are trained on company data, so their detailed results stay private. This page applies the same testing method to simulated data that anyone can re-run. Every number below was produced by the two scripts linked at the end.</p>
 <p class="jump"><a href="#churn">Churn model</a><a href="#forecast">Demand forecast</a><a href="#run">Run it yourself</a></p>
 </div></div>
 <div class="wrap bm">
@@ -280,7 +280,7 @@ exports.checks = function ({ churn: C, fc: F }) {
       link: ["See the full benchmark and the code", "benchmark/#churn"],
     },
     forecast: {
-      intro: `The company model's results stay private. This is the same backtest on ${F.setup.hubs} simulated hubs. ${F.setup.selection_origins} earlier dates chose the model, then ${F.setup.report_origins} later dates scored it, each ${F.setup.horizon_weeks} weeks ahead.`,
+      intro: `On company data the live forecast's error is 7 to 9% of volume. Its breakdown by hub and horizon stays private, so this table is the same backtest on ${F.setup.hubs} simulated hubs. ${F.setup.selection_origins} earlier dates chose the model, then ${F.setup.report_origins} later dates scored it, each ${F.setup.horizon_weeks} weeks ahead.`,
       rows: [["Last month carried forward", pct(fr.last_month.weekly_wape)], ["Candidate A, trend and weekday", pct(fr.trend_weekday.weekly_wape)], ["Candidate B, calendar model (chosen)", pct(fr.calendar_regression.weekly_wape)], ["Chosen model, weeks 14 to 17", pct(pick.by_horizon[3])]],
       note: `Figures are the weekly miss as a share of volume (WAPE). The chosen model's error is ${pct(pick.vs_last_month, 0)} lower than the baseline. Its likely range was too narrow: built to hold ${pct(F.range.target, 0)} of outcomes, it held ${pct(F.range.actual, 0)}.`,
       link: ["See the full benchmark and the code", "benchmark/#forecast"],
