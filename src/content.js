@@ -9,9 +9,16 @@ exports.site = {
   // from the github.io address and no CNAME file is written, so that address keeps working.
   domainLive: true,
   get url() { return this.domainLive ? "https://zubayerojhor.me" : "https://zubayerojhor.github.io"; },
-  title: "Md. Zubayer | Analytics leader with hands-on engineering depth",
+  // Search: the name people type, the other spelling they may know, the job and the place.
+  title: "Md. Zubayer (Zubayer Ojhor) | Analytics Leader, Bangladesh",
   description:
-    "Md. Zubayer leads Data Intelligence at a nationwide courier network in Bangladesh: reporting infrastructure, forecasting, churn models and AI tools, with working demos and case studies.",
+    "Md. Zubayer (Zubayer Ojhor), Deputy Manager of Data Intelligence at CarryBee, Dhaka. Dashboards, forecasting, churn models and AI tools, with working demos.",
+  alsoKnownAs: ["Zubayer Ojhor", "Md Zubayer"],
+  employer: "CarryBee Express Ltd.",
+  knows: ["Business analytics", "Data analysis", "Dashboards and reporting automation", "Demand forecasting", "Churn prediction", "SQL", "Python", "Data engineering", "Analytics team leadership"],
+  // Paste the code from Google Search Console or Bing Webmaster Tools here to prove ownership. Empty = no tag.
+  googleVerification: "",
+  bingVerification: "",
   email: "zubayer@iut-dhaka.edu",
   linkedin: "https://www.linkedin.com/in/zubayer-ojhor",
   github: "https://github.com/ZubayerOjhor",

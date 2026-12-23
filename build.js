@@ -95,6 +95,20 @@ const ART = {
 
 /* ---------- page pieces ---------- */
 const S = C.site, H = C.hero;
+// Structured data: tells search engines this page is about one person, and which other profiles are the same person.
+const LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": S.url + "/#site", url: S.url + "/", name: S.name, alternateName: S.alsoKnownAs, inLanguage: "en", publisher: { "@id": S.url + "/#me" } },
+    { "@type": "ProfilePage", "@id": S.url + "/#page", url: S.url + "/", name: S.title, description: S.description, isPartOf: { "@id": S.url + "/#site" }, mainEntity: { "@id": S.url + "/#me" }, primaryImageOfPage: S.url + "/assets/og.png" },
+    { "@type": "Person", "@id": S.url + "/#me", name: S.name, alternateName: S.alsoKnownAs, givenName: "Zubayer", url: S.url + "/", image: S.url + "/assets/zubayer.jpg",
+      jobTitle: S.role, description: S.description, email: "mailto:" + S.email, knowsAbout: S.knows, knowsLanguage: ["en", "bn"],
+      worksFor: { "@type": "Organization", name: S.employer, parentOrganization: { "@type": "Organization", name: "US-Bangla Airlines Group" } },
+      alumniOf: C.about.education.map((x) => ({ "@type": "CollegeOrUniversity", name: x.org.split(",")[0] })),
+      address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+      sameAs: [S.linkedin, S.github] },
+  ],
+};
 const kpi = (key, label) => `<button type="button" class="kpi" data-kpi="${key}" aria-pressed="false"><span class="t">${label}</span><span class="v">&nbsp;</span><span class="d">&nbsp;</span></button>`;
 const featured = (f) => {
   const c = C.cases[f.id], l = lineOfCase[f.id];
@@ -133,12 +147,26 @@ const html = `<!doctype html>
 <title>${e(S.title)}</title>
 <meta name="description" content="${e(S.description)}">
 <link rel="canonical" href="${S.url}/">
-<meta property="og:type" content="website">
+<meta name="author" content="${e(S.name)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+${S.googleVerification ? `<meta name="google-site-verification" content="${e(S.googleVerification)}">` : ""}${S.bingVerification ? `<meta name="msvalidate.01" content="${e(S.bingVerification)}">` : ""}
+<script type="application/ld+json">${JSON.stringify(LD).replace(/</g, "\\u003c")}</script>
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="${e(S.name)}">
+<meta property="og:locale" content="en_GB">
+<meta property="profile:first_name" content="Md.">
+<meta property="profile:last_name" content="Zubayer">
 <meta property="og:title" content="${e(S.title)}">
 <meta property="og:description" content="${e(S.description)}">
 <meta property="og:url" content="${S.url}/">
 <meta property="og:image" content="${S.url}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${e(S.name)}, ${e(S.role)}: portfolio home page with a working dashboard">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${e(S.title)}">
+<meta name="twitter:description" content="${e(S.description)}">
+<meta name="twitter:image" content="${S.url}/assets/og.png">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -267,7 +295,7 @@ ${mapList()}
 <p class="ways"><a class="btn" href="mailto:${S.email}">${S.email}</a><a href="${S.linkedin}">LinkedIn</a><a href="${S.github}">GitHub</a><a href="${S.cv}" download>Download CV</a></p>
 </section></div>
 </main>
-<footer><div class="wrap"><span>${e(S.name)}, Dhaka, Bangladesh</span><span>Designed and built by me. <a href="${S.github}">See my GitHub</a></span></div></footer>
+<footer><div class="wrap"><span>${e(S.name)} (${e(S.alsoKnownAs[0])}), Dhaka, Bangladesh</span><span>Designed and built by me. <a href="${S.github}">See my GitHub</a></span></div></footer>
 
 <dialog id="case" aria-labelledby="case-title">
 <div class="case-top"><p class="case-line"><i></i><span data-f="line"></span><em data-f="state"></em></p><button type="button" class="case-x" aria-label="Close case study">Close</button></div>
@@ -303,6 +331,15 @@ fs.mkdirSync(path.join(OUT, "benchmark"), { recursive: true });
 fs.writeFileSync(path.join(OUT, "benchmark", "index.html"), BM.render({ ...BENCH, site: C.site, versions: "Python 3.11, numpy 2.3, pandas 3.0 and scikit-learn 1.7" }));
 for (const f of ["churn_benchmark.py", "forecast_benchmark.py", "requirements.txt"]) fs.copyFileSync(path.join(__dirname, "benchmarks", f), path.join(OUT, "benchmark", f));
 for (const f of ["churn.json", "forecast.json"]) fs.copyFileSync(path.join(__dirname, "benchmarks", "results", f), path.join(OUT, "benchmark", f));
-if (C.site.domainLive) fs.writeFileSync(path.join(OUT, "CNAME"), C.site.domain + "\n");
+if (C.site.domainLive) fs.writeFileSync(path.join(OUT, "CNAME"), C.site.domain); // no line break: this is how GitHub itself writes the file
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
+// for search engines: what may be crawled, and the list of pages with the day they were built
+const today = new Date().toISOString().slice(0, 10);
+fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${S.url}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  [["/", "1.0"], ["/planner/", "0.8"], ["/benchmark/", "0.8"]].map(([u, p]) => `<url><loc>${S.url}${u}</loc><lastmod>${today}</lastmod><priority>${p}</priority></url>`).join("\n") + "\n</urlset>\n");
+fs.writeFileSync(path.join(OUT, "404.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | ${e(S.name)}</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/styles.css"></head><body><header class="top"><div class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true">MZ</span>${e(S.name)}</a></div></header><main class="wrap" style="padding-block:72px"><h1>That page is not here.</h1><p style="margin-top:14px">The address may have changed. <a href="/">Go to the home page</a>, or open the <a href="/planner/">planner</a> or the <a href="/benchmark/">model benchmark</a>.</p></main></body></html>\n`);
+// the planner is a static file: give it the same search and sharing tags
+const pl = path.join(OUT, "planner", "index.html");
+fs.writeFileSync(pl, fs.readFileSync(pl, "utf8").replace("<link rel=\"icon\"", `<link rel="canonical" href="${S.url}/planner/">\n<meta name="author" content="${e(S.name)}">\n<meta property="og:type" content="website">\n<meta property="og:title" content="Forecast and capacity planner | ${e(S.name)}">\n<meta property="og:description" content="Forecast parcel demand for a hub, set it against delivery agent capacity, and see how many agents to hire and when. Interactive, on synthetic data.">\n<meta property="og:url" content="${S.url}/planner/">\n<meta property="og:image" content="${S.url}/assets/media/planner.jpg">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="icon"`));
 console.log("built", OUT, (html.length / 1024).toFixed(1) + " KB");

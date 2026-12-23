@@ -62,6 +62,13 @@ exports.render = function ({ churn: C, fc: F, site: S, versions }) {
 <title>Model benchmark on synthetic data | ${e(S.name)}</title>
 <meta name="description" content="How I test a churn model and a demand forecast: time-based splits, simple baselines, precision at the top of the list, error by horizon. Simulated data, with the code to re-run it.">
 <link rel="canonical" href="${S.url}/benchmark/">
+<meta name="author" content="${e(S.name)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Model benchmark on synthetic data | ${e(S.name)}">
+<meta property="og:description" content="How I test a churn model and a demand forecast: time-based splits, simple baselines and error by horizon, with the code to re-run it.">
+<meta property="og:url" content="${S.url}/benchmark/">
+<meta property="og:image" content="${S.url}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
