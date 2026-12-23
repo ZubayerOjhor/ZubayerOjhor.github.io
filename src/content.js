@@ -1,5 +1,6 @@
 // Everything the site says. Edit here, then run: node build.js
-// Rules: figures come from the CV or the public projects. No company data, internal names or internal links.
+// Rules: figures come from the CV, my own review slides, the company dashboard I run (ratios only, never amounts)
+// or the public projects. No internal names, no internal links, no amounts of money.
 
 exports.site = {
   name: "Md. Zubayer",
@@ -12,10 +13,10 @@ exports.site = {
   // Search: the name people type, the other spelling they may know, the job and the place.
   title: "Md. Zubayer (Zubayer Ojhor) | Analytics Leader, Bangladesh",
   description:
-    "Md. Zubayer (Zubayer Ojhor), Deputy Manager of Data Intelligence at CarryBee, Dhaka. Dashboards, forecasting, churn models and AI tools, with working demos.",
+    "Md. Zubayer (Zubayer Ojhor), analytics lead in Dhaka. Data pipelines, dashboards, forecasting and churn models that grow revenue and fix operations.",
   alsoKnownAs: ["Zubayer Ojhor", "Md Zubayer"],
   employer: "CarryBee Express Ltd.",
-  knows: ["Business analytics", "Data analysis", "Dashboards and reporting automation", "Demand forecasting", "Churn prediction", "SQL", "Python", "Data engineering", "Analytics team leadership"],
+  knows: ["Business analytics", "Data analysis", "Data engineering", "Data pipelines", "Dashboards and reporting automation", "Demand forecasting", "Churn prediction", "Revenue assurance", "Growth analytics", "SQL", "Python", "Analytics team leadership"],
   // Paste the code from Google Search Console or Bing Webmaster Tools here to prove ownership. Empty = no tag.
   googleVerification: "",
   bingVerification: "",
@@ -28,20 +29,174 @@ exports.site = {
 exports.hero = {
   h1: "I build analytics systems and lead the team that runs them.",
   intro:
-    "I lead four analysts at CarryBee, part of US-Bangla Airlines Group, building the reporting, forecasting and decision-support systems for a courier network of 250+ hubs across Bangladesh.",
-  chips: [["30%", "less manual reporting"], ["11%", "lower average backlog"], ["250+", "hubs covered daily"]],
+    "I lead the central data team at CarryBee, part of US-Bangla Airlines Group. We find where the business is losing growth, service or money, build the fix as a data product, and follow it through with the teams that run it.",
+  chips: [["3.1x", "orders in one year"], ["80%", "pickups assigned, was 57%"], ["46%", "lower SMS cost"]],
   demoTitle: "Which hubs need attention today?",
 };
 
-// What changed. Every figure is on the CV.
-exports.impact = [
-  { n: 30, suffix: "%", label: "less manual reporting work", line: "mgmt", case: "central-dashboard",
-    text: "The team's recurring reports used to be built by hand. I automated 25+ of them, and the hours went back into analysis." },
-  { n: 11, suffix: "%", label: "lower average parcel backlog within two months", line: "ops", case: "zero-backlog",
-    text: "I worked with Operations Managers and hub teams to prioritise aged parcels through daily backlog reporting across 250+ hubs." },
-  { n: 40, suffix: "%", label: "reduction in the share of parcels recorded in the lightest weight bracket", line: "ops", case: "weight-slab",
-    text: "I identified an unusual concentration of parcels in the lowest weight bracket and worked with Operations to investigate and correct the pattern." },
-];
+// What changed, in three themes. Each theme has one lead figure drawn as before and after, and three results.
+// own = who did what. Orders and revenue are ratios from the company dashboard I run: Sep to Nov 2026 against Sep to Nov 2025.
+exports.results = {
+  title: "What the work changed",
+  intro: "Real results from my work at CarryBee, by the part of the business they moved. Only the demos and model tests on this site use synthetic data.",
+  themes: [
+    {
+      id: "growth", line: "sales", name: "Growth and revenue",
+      big: "3.1", unit: "x", bigLabel: "orders, year on year",
+      bars: [["Sep to Nov 2025", 32, "1x"], ["Sep to Nov 2026", 100, "3.1x"]],
+      note: "Net revenue grew 3.3x over the same months. Growth like this belongs to the whole company. My team supplied the analysis behind it: which accounts to win back, what target each sales team carries, and which offers pay for themselves.",
+      items: [
+        { v: "40%", t: "smaller share of parcels billed at the lowest weight rate",
+          d: "I found an unusual concentration in the lightest bracket and took it to management. A heavier bracket pays a higher fee, so the fix went straight into revenue.",
+          own: "Found by me, corrected with Operations", case: "weight-slab" },
+        { v: "6,388", t: "customer accounts analysed to predict who will leave",
+          d: "Account managers get a ranked win-back and order-drop list every morning, with the reason behind each score.",
+          own: "Built by me, used by Sales", case: "churn" },
+        { v: "7", t: "sales teams given monthly targets by one published rule",
+          d: "Achievement, retention and account ownership are tracked against those targets in one dashboard.",
+          own: "Designed by me, built with my team", case: "sales-dashboard" },
+      ],
+      also: "Also: an offer programme checked against unit economics, a revised incentive model, and win-back analysis by region.",
+    },
+    {
+      id: "ops", line: "ops", name: "Operations and service",
+      big: "80", unit: "%", case: "pickup-monitoring", bigLabel: "of pickup requests assigned to a run, up from 57%",
+      bars: [["Before", 57, "57%"], ["After", 80, "80%"]],
+      note: "Before pickup monitoring, a request could sit unassigned all day, unseen. Now each one is followed by hub, customer and agent. Requests collected rose from 51% to 77%.",
+      items: [
+        { v: "11%", t: "lower average backlog within two months",
+          d: "Each of 250+ hubs gets a daily list of its aged parcels, oldest first, and reports back on every one.",
+          own: "Designed by me, run with Operations managers", case: "zero-backlog" },
+        { v: "1 to 3 days", t: "of warning before a hub falls behind",
+          d: "When parcels near the backlog limit, hold rate and agent load all rise together, the chance of a service drop goes from 21% to 49%.",
+          own: "Built by my team, sent to Operations twice a week", case: "early-warning" },
+        { v: "7 to 9%", t: "error on the demand forecast behind hiring plans",
+          d: "Set against what each delivery agent really carries, it shows which hubs are short and by how many people.",
+          own: "Led by me, built by my team", case: "forecast-capacity" },
+      ],
+      also: "Also: transit time monitoring by stage, a 72-hour target for returns, and weekly tracking of wrongly routed parcels.",
+    },
+    {
+      id: "fin", line: "mgmt", name: "Finance and revenue protection",
+      big: "46", unit: "%", case: "sms-cost", bigLabel: "lower weekly SMS cost",
+      bars: [["Before", 100, "100"], ["After", 54, "54"]],
+      note: "My team broke SMS spending down by message type. Two types made up 46% of the cost. I took that to management, and they switched both off.",
+      items: [
+        { v: "500+", t: "customer accounts reconciled with Accounts every month",
+          d: "I own the monthly reconciliation and the fee adjustments that follow. Finance has one revenue history from the first day of business.",
+          own: "Owned by me", case: "revenue-assurance" },
+        { v: "2", t: "system faults found behind customer payment gaps",
+          d: "Failed payment entries and expired discounts were distorting what customers were paid. We traced both, and the affected accounts were corrected.",
+          own: "Found by my team, fixed with Tech and Accounts", case: "revenue-assurance" },
+        { v: "1,109", t: "overdue accounts contacted in one recovery drive",
+          d: "A weekly tracker splits negative balances by cause. In the first phase, 705 of the 1,109 responded.",
+          own: "Designed by my team, run with Accounts", case: "revenue-assurance" },
+      ],
+      also: "Also: a break-even and unit economics model, an early warning on accounts likely to fall behind, VAT and tax reconciliation, and audit data packs.",
+    },
+  ],
+  breadth: {
+    title: "The method is not tied to one industry",
+    text: "Before CarryBee I did commercial analytics in publishing, where three new sales channels grew one product line 3.5x, and in electronics. My independent projects cover consumer goods, digital payments, apparel exports and the stock market.",
+    tags: ["Logistics", "Publishing", "Electronics", "Consumer goods", "Digital payments", "Apparel exports", "Capital markets"],
+  },
+};
+
+// How a finding becomes a result, and who does which part.
+exports.method = {
+  title: "From a finding to a result",
+  steps: [
+    ["Find it in the data", "Most of the results on this page started as a number that looked wrong, not as a request."],
+    ["Build a fix that scales", "A tracker, a model or a dashboard that runs every day without us."],
+    ["Take it to top management", "With the evidence, the options and the cost of doing nothing."],
+    ["Hand over and follow up", "The team that owns the process carries it out. We keep measuring until the number moves."],
+  ],
+  roles: [
+    ["Built by me", "Central dashboard, churn model, break-even model, data agent"],
+    ["Built by my team, led by me", "Forecast and capacity, hub service health, operations trackers"],
+    ["Designed by us, carried out by other teams", "Backlog clearing, weight correction, due recovery, SMS cost"],
+  ],
+};
+
+// The data engineering under everything. Facts are from my own pipelines.
+exports.platform = {
+  title: "The data engineering underneath",
+  intro: "Every dashboard, model and report on this page reads from one pipeline that I designed and run. The map shows where the data goes. Pick any stop to open its case study.",
+  stats: [["3", "source databases"], ["25+", "reports automated"], ["50+", "KPIs refreshed daily"], ["30%", "less manual reporting"]],
+  facts: [
+    ["Ingest", "Scheduled Python and SQL jobs read three production databases through a replica and pull only what changed."],
+    ["Model", "A DuckDB working layer and a Postgres serving layer hold one definition for each number. For the company warehouse I define the data marts and validate the bronze, silver and gold layers."],
+    ["Check", "A release is blocked unless its totals match the source. One pipeline runs 89 automated checks before anything is shown."],
+    ["Ship", "Jobs run on a Linux server, every run is logged, and I release changes through CI/CD."],
+    ["Tune", "One index change took a scheduled job from 85 minutes to 17."],
+    ["Protect", "Row-level security in the database, read-only service accounts, and credentials kept in a vault."],
+  ],
+  stack: ["PostgreSQL", "Python", "SQL", "DuckDB", "Supabase", "Linux", "CI/CD", "Cloudflare Pages", "Apps Script", "Power BI", "Superset"],
+};
+
+// Everything delivered, grouped by who it was for. From my review slides, with internal names replaced by plain ones.
+// [name, built for, what it solved, state, case id]. state: done | wip | proto
+exports.work = {
+  title: "Everything delivered, by who it was for",
+  intro: "The case studies show three pieces of work in depth. This is the full list. Some I built alone, some my team built under my lead, and some were carried out by other teams from our design.",
+  groups: [
+    { name: "Top management", items: [
+      ["Central management dashboard", "Top management", "Rebuilt a spreadsheet report as an interactive web dashboard, and added forecasts and a daily brief sent to phones.", "done", "central-dashboard"],
+      ["Monthly business review", "Top management", "The monthly review pack, generated from the same checked data as the dashboards.", "done", "business-reviews"],
+      ["Weekly analytics report", "Operations and Business heads", "The week's findings from both sides of the business, on a fixed schedule.", "done"],
+      ["Break-even and unit economics model", "Top management", "How far the business is from break-even, and which pricing rules close the gap fastest.", "done", "break-even"],
+    ] },
+    { name: "Operations", items: [
+      ["Operations performance dashboard", "Operations", "Replaced manual operations reporting with live monitoring of hubs, divisions and delivery agents.", "done", "ops-dashboard"],
+      ["Pickup monitoring", "Operations", "Follows each pickup request by hub, customer and agent. Requests assigned rose from 57% to 80%.", "done", "pickup-monitoring"],
+      ["First-mile analytics", "Operations", "Moved inbound team tracking from hand-kept sheets to system data.", "done"],
+      ["Transit time monitoring", "Operations", "Shows which stage of the first mile breaks its time limit, and where the breaks repeat.", "done"],
+      ["Sorting centre to hub tracker", "Operations", "Tracks parcels that left the sorting centre but missed the hub deadline, down to the container, so missing parcels can be located.", "done"],
+      ["Return flow monitoring", "Operations", "Tracks returns by stage and age against a 72-hour target, and flags the late ones.", "done"],
+      ["Late return analysis", "Operations and performance management", "Identified the hubs behind late return attempts. The findings were validated and used in compensation decisions.", "done"],
+      ["Backlog reporting", "Operations", "A daily list of aged parcels for every hub, with a loop where hubs report back on each one.", "done", "zero-backlog"],
+      ["Hub service health report", "Operations, twice a week", "Predicts which hubs are heading for backlog or a service drop in the next one to three days.", "done", "early-warning"],
+      ["Demand forecast and capacity planning", "Operations", "A demand forecast with 7 to 9% error, set against agent capacity, attrition risk, re-attempts and active days.", "done", "forecast-capacity"],
+      ["Pickup automation tracker", "Operations and Business", "Tracks how the automated pickup feature performs and which customers are not using it, so account managers can bring them on.", "done"],
+      ["Agent onboarding and activity tracker", "Operations and Supply", "Tracks onboarding and activity for delivery agents, with a forecast of how many are needed.", "wip"],
+    ] },
+    { name: "Sales and growth", items: [
+      ["Sales dashboard", "Sales teams", "Targets, achievement, retention, customer health and account ownership in one place.", "done", "sales-dashboard"],
+      ["Field sales dashboard", "Field sales team", "Customer health and account manager performance for the field sales team.", "done"],
+      ["Churn prediction", "Sales", "Scores each customer's risk of leaving and feeds the win-back and order-drop lists.", "done", "churn"],
+      ["Account management CRM and issue framework", "Business development", "Points account managers at high-priority problems. Issues are raised from time-limit breaches and resolved by Business and Operations in one place.", "done"],
+      ["Top customer analytics", "Business development", "Performance review and issue finding for the largest accounts.", "done"],
+      ["Offer programme by customer segment", "Business development", "Customer segments and a cost analysis to find the offer that pays for itself in each segment.", "done"],
+      ["Incentive model revamp", "Sales", "Compared the old and the new incentive model on real results before the change.", "done"],
+      ["Wrong address tracker", "Business development", "Weekly tracking of parcels routed wrongly because of an incorrect address, so the business team can bring the number down.", "done"],
+      ["Win-back analysis", "Business development", "Why customers left, by region, set against current performance to support an evidence-backed win-back.", "wip"],
+    ] },
+    { name: "Finance and accounts", items: [
+      ["Monthly revenue recognition", "Finance and Accounts", "Revenue recognised month by month from the first day of business, giving Finance one consistent history.", "done", "revenue-assurance"],
+      ["Accounts and system revenue reconciliation", "Finance and Accounts", "Found the causes of the gap between the accounts and the operating system.", "done", "revenue-assurance"],
+      ["Revenue analytics dashboard", "Finance and Accounts", "One view of how each month's fees become recognised revenue, so billing, settlement and invoicing gaps show early.", "done"],
+      ["VAT and tax reconciliation", "Finance and Accounts", "An urgent revenue reconciliation for VAT and tax, delivered inside a short window.", "done"],
+      ["Due recovery project", "Accounts and Recovery", "A data-led recovery drive: 1,109 overdue accounts contacted, 705 responded.", "done", "revenue-assurance"],
+      ["Negative balance tracker", "Finance and Accounts", "A weekly view of customers with a negative balance, split by cause.", "done"],
+      ["Customer account adjustments", "Business development", "Corrections applied to the affected customer accounts, restoring trust in payments.", "done"],
+      ["System fault analysis", "Tech and Accounts", "Found two system faults behind payment gaps and started the correction.", "done", "revenue-assurance"],
+      ["SMS cost analysis", "Cost control", "Found the two message types behind 46% of SMS cost. Weekly cost fell 46% after they were switched off.", "done", "sms-cost"],
+      ["Audit data packs", "Audit", "Hub revenue and hub payment invoices at parcel and hub level, as the audit required.", "done"],
+      ["Credit risk warning", "Finance", "Scores accounts for payment risk each day and shows the reason behind each flag.", "proto", "credit-risk"],
+    ] },
+    { name: "People and governance", items: [
+      ["Job scorecards", "HR and every department", "KPIs collected and evaluated for each role, company-wide.", "done"],
+      ["Hub manager attendance", "Governance", "Daily attendance rate, so incomplete attendance is found and acted on.", "done"],
+      ["Request priorities and service standards", "Data team and its requesters", "The department procedure: quality checks, automation rules and a P1 to P4 scale for requests.", "done"],
+    ] },
+    { name: "Data platform and AI", items: [
+      ["Data pipeline and automation layer", "Every team", "25+ recurring reports automated on one checked pipeline.", "done", "central-dashboard"],
+      ["Data warehouse and self-service BI", "Every team", "Validating warehouse data and defining data marts and a semantic layer, so teams can answer their own questions.", "wip"],
+      ["Data agent", "Data team", "A read-only AI agent that answers business questions from the databases.", "done", "data-agent"],
+      ["Team assistant", "Managers", "Ask for a standard report in plain language on WhatsApp.", "proto", "team-assistant"],
+    ] },
+  ],
+};
 
 // The map. Each line is one audience; each stop is something built. state: live | proto
 exports.lines = [
@@ -120,6 +275,35 @@ exports.cases = {
     role: "I framed the questions, built the model and wrote the report.",
     stack: "Python, Excel model, written report",
   },
+  "sms-cost": {
+    name: "SMS cost analysis", sub: "", state: "live", line: "mgmt", lineName: "Finance",
+    title: "Finding where the SMS budget went",
+    problem: "The company paid for every SMS it sent to customers, but nobody had looked at which messages the money went on.",
+    built: "A breakdown of SMS cost by message type, set against what each type did for the customer.",
+    how: [
+      "Every message was grouped by type and costed.",
+      "Two types, sent when a parcel is assigned and when it goes out for delivery, made up 46% of the cost.",
+      "I took the breakdown and the options to management.",
+    ],
+    result: "Management switched the two types off. Weekly SMS cost fell by 46%.",
+    role: "The analysis came from my team and I made the recommendation. The decision was management's.",
+    stack: "SQL, Google Sheets",
+  },
+  "revenue-assurance": {
+    name: "Revenue reconciliation", sub: "", state: "live", line: "mgmt", lineName: "Finance",
+    title: "One revenue figure that Accounts and the system agree on",
+    problem: "Revenue in the operating system and revenue in the accounts did not match, and each month's gap had to be explained by hand.",
+    built: "A monthly reconciliation across 500+ customer accounts, a revenue history recognised month by month from the first day of business, and a weekly tracker of accounts with a negative balance.",
+    how: [
+      "Each month's fees are followed from the parcel to the invoice to recognised revenue, and every difference is given a cause.",
+      "Two system faults were found this way: failed entries in the payment process, and expired discounts. The affected accounts were corrected.",
+      "Negative balances are split by cause every week. A recovery drive contacted 1,109 overdue accounts, and 705 responded.",
+      "The same data answered an urgent VAT and tax reconciliation and the audit team's requests.",
+    ],
+    result: "Accounts declare revenue from one checked figure each month, and gaps in billing, settlement and invoicing show up early.",
+    role: "I own the reconciliation and the adjustments. Accounts and Tech carried out the fixes.",
+    stack: "SQL, Python, Google Sheets",
+  },
   "ops-dashboard": {
     name: "Ops Dashboard", sub: "hubs and agents", state: "live",
     title: "Every operations lead sees their own hubs, and only theirs",
@@ -150,17 +334,32 @@ exports.cases = {
     example: "A hub is forecast to receive 1,440 parcels a day next month. Its 20 agents carry about 60 each, so 1,200 in all. The gap is 240 a day, which is four more agents.",
   },
   "early-warning": {
-    name: "Early warning", sub: "hubs likely to slip", state: "proto",
+    name: "Hub service health", sub: "hubs likely to slip", state: "live",
     title: "Spotting the hubs that will fall behind before they do",
     problem: "A backlog is visible only after it has formed. Managers wanted to know a few days earlier.",
-    built: "A daily report listing hubs and divisions likely to slip in the next one to three days, with the signals behind each.",
+    built: "A report listing the hubs likely to slip in the next one to three days, with the signals behind each. It goes to Operations twice a week and covers every hub.",
     how: [
-      "Signals come from parcel aging, arrivals against capacity and recent delivery pace.",
-      "The output is a one-page PDF a manager can read in a minute.",
+      "Signals come from parcels close to the backlog limit, hold rate, agent load and recent delivery pace.",
+      "Parcels close to the limit today predict new backlog two days later, with a correlation of 0.64.",
+      "When near-limit parcels, hold rate and agent load all rise together, the chance of a service drop goes from 21% to 49%.",
     ],
-    result: "A working prototype, reviewed with operations.",
-    role: "I designed the signals and built the pipeline.",
-    stack: "Python, SQL, PDF report",
+    result: "Operations sees which hubs to act on before the backlog forms, not after.",
+    role: "I designed the signals. My team built the pipeline and I reviewed the findings with Operations.",
+    stack: "Python, SQL",
+  },
+  "pickup-monitoring": {
+    name: "Pickup monitoring", sub: "", state: "live", line: "ops",
+    title: "Following every pickup request until it is collected",
+    problem: "A customer's pickup request could sit unassigned all day, and nobody saw it until the customer complained.",
+    built: "A dashboard that follows each request from booking to collection, by hub, customer and delivery agent.",
+    how: [
+      "Each request is tracked through two steps: assigned to an agent's run, then collected.",
+      "Hubs and managers see their unassigned and uncollected requests during the day, not the next morning.",
+      "A second view covers the first mile: which stage breaks its time limit, and where the breaks repeat.",
+    ],
+    result: "Since launch, requests assigned to a run rose from 57% to 80%, and requests collected from 51% to 77%.",
+    role: "My team and I built it. Hub and operations managers act on it every day.",
+    stack: "SQL, Python",
   },
   "sales-dashboard": {
     name: "Sales Dashboard", sub: "targets and retention", state: "live",
@@ -299,10 +498,9 @@ exports.projects = [
 ];
 
 exports.leading = [
-  ["Leading and mentoring four analysts", "I set priorities, review the work and set the quality bar for everything the team sends out."],
+  ["Leading and mentoring four analysts", "I set priorities, review the work and set the quality bar. Some projects I build myself, others the team builds and I own."],
   ["One definition for each number", "Agreed with operations, sales and finance, so reports stopped contradicting each other."],
   ["Request priorities and service standards", "I wrote the department procedure: quality checks, automation rules and a P1 to P4 scale for requests."],
-  ["Monthly revenue reconciliation", "I own the reconciliation with Accounts across 500+ merchants, and the fee adjustments that follow."],
 ];
 // One decision, told as a story. From the CV: guidelines on production credential handling with AI tools.
 exports.decision = {
@@ -319,10 +517,10 @@ exports.decision = {
 exports.about = {
   quote: "My job is to make sure a manager can open one page in the morning and trust what it says.",
   body: [
-    "I started in commercial analysis at a publisher: forecasting, market research and campaign results. At CarryBee I moved from analysing the business to building the systems it is analysed with, and then to leading the team that runs them.",
+    "I started in commercial analysis at a publisher: forecasting, market research and campaign results. At CarryBee I moved from analysing the business to building the systems it is analysed with, and then to leading the team that runs them. The method carries across industries: agree what each number means, automate it, and tie it to a decision someone owns.",
   ],
   path: [
-    { when: "Sep 2025 to now", role: "Deputy Manager, Data Intelligence & Research", org: "CarryBee Express Ltd., US-Bangla Airlines Group", note: "Promoted from Assistant Manager. Leads the central data team of a nationwide courier network." },
+    { when: "Sep 2025 to now", role: "Deputy Manager, Data Intelligence & Research", org: "CarryBee Express Ltd., US-Bangla Airlines Group", note: "Promoted from Assistant Manager. Leads the central data team serving Operations, Sales, Finance and top management." },
     { when: "Mar to Jul 2025", role: "Business Analyst", org: "Power IT and Electronics Ltd.", note: "Dashboards, market segmentation, requirements" },
     { when: "Oct 2022 to Jan 2025", role: "Portfolio Manager, Commercial Analytics and Forecasting", org: "Panjeree Publications Ltd.", note: "Forecasting for 200+ products, market research, campaigns" },
     { when: "Feb to Jun 2022", role: "Business Analyst (Internship)", org: "Walton Hi-Tech Industries PLC", note: "Competitor and sales gap analysis" },

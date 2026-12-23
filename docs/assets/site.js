@@ -124,6 +124,25 @@
   var trunk = document.querySelector(".map-list details");
   if (trunk && window.matchMedia("(max-width: 760px)").matches) trunk.open = false;
 
+  /* ----- all work: one group at a time. Without this script every group is shown, one after another. ----- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".work-tabs [role=tab]"));
+  function pick(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1;
+      var p = document.getElementById(t.getAttribute("aria-controls")); if (on) p.removeAttribute("data-off"); else p.setAttribute("data-off", "");
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { pick(t); });
+    t.addEventListener("keydown", function (ev) {
+      var to = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : null;
+      if (to === null) return;
+      ev.preventDefault(); pick(tabs[(to + tabs.length) % tabs.length], true);
+    });
+  });
+
   /* ----- small-screen menu ----- */
   var menu = document.querySelector(".menu");
   if (menu) {
@@ -134,18 +153,18 @@
 
   /* ----- start things when they come into view ----- */
   function count(node) {
-    var end = +node.dataset.count, t0 = null, fmt = new Intl.NumberFormat("en-US");
+    var end = +node.dataset.count, t0 = null, dec = (node.dataset.count.split(".")[1] || "").length, fmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
     if (calm) return;
     node.textContent = "0";
     function tick(t) {
       if (!t0) t0 = t;
       var k = Math.min(1, (t - t0) / 1100), eased = 1 - Math.pow(1 - k, 3);
-      node.textContent = fmt.format(Math.round(end * eased));
+      node.textContent = fmt.format(dec ? end * eased : Math.round(end * eased));
       if (k < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
   }
-  document.querySelectorAll(".impact > article, .feat, .proj, .lead-grid > div").forEach(function (n) {
+  document.querySelectorAll(".res-row, .feat, .proj, .lead-grid > div, .flow, .de-facts > div").forEach(function (n) {
     var i = Array.prototype.indexOf.call(n.parentNode.children, n);
     n.setAttribute("data-rise", ""); n.style.setProperty("--d", (i % 3) * 0.09 + "s");
   });

@@ -133,10 +133,32 @@ const project = (p) => `<article class="proj${p.tall ? " tall" : ""}${p.flagship
 <p class="links">${p.links.map(([t, u]) => `<a href="${u}" aria-label="${e(t)}: ${e(p.name)}">${e(t)}</a>`).join("")}</p>
 </div></article>`;
 const pathItem = (r) => `<li><span class="when">${e(r.when)}</span><div><b>${e(r.role)}</b><span>${e(r.org)}</span>${r.note ? `<em>${e(r.note)}</em>` : ""}</div></li>`;
-const navLinks = `<a href="#impact">Results</a><a href="#cases">Case studies</a><a href="#map">Architecture</a><a href="#projects">Projects</a><a href="#leading">Leadership</a><a href="#about">About</a>`;
+const navLinks = `<a href="#impact">Results</a><a href="#cases">Case studies</a><a href="#work">All work</a><a href="#map">Data engineering</a><a href="#projects">Projects</a><a href="#leading">Leadership</a><a href="#about">About</a>`;
+/* results: one row per theme. A lead figure drawn as before and after, then three results as stops on that theme's line. */
+const R = C.results, M = C.method, P = C.platform, W = C.work;
+const theme = (t) => `<article class="res-row" style="--lc:${COL[t.line]}">
+<div class="res-lead">
+<h3><i aria-hidden="true"></i>${e(t.name)}</h3>
+<p class="res-big"><span data-count="${t.big}">${t.big}</span>${e(t.unit)}</p>
+<p class="res-big-l">${e(t.bigLabel)}</p>
+<div class="cmp" role="img" aria-label="${e(t.bars.map(([l, , v]) => l + ": " + v).join(". "))}">${t.bars.map(([l, w, v], i) => `<div class="${i ? "now" : "was"}"><span>${e(l)}</span><i><b style="--w:${w}%"></b></i><em>${e(v)}</em></div>`).join("")}</div>
+<p class="res-note">${e(t.note)}${t.case ? ` <a href="#case-${t.case}" data-case="${t.case}" aria-label="How this was done: ${e(t.bigLabel)}">How this was done</a>` : ""}</p>
+</div>
+<div class="res-stops">
+<ol>${t.items.map((it) => `<li><p class="res-v">${e(it.v)}</p><h4>${e(it.t)}</h4><p class="res-d">${e(it.d)}</p><p class="own">${e(it.own)}</p>${it.case ? `<a href="#case-${it.case}" data-case="${it.case}" aria-label="How this was done: ${e(it.t)}">How this was done</a>` : ""}</li>`).join("")}</ol>
+<p class="res-also">${e(t.also)} <a href="#work">See all work</a></p>
+</div>
+</article>`;
+const ST = { done: "Delivered", wip: "In progress", proto: "Prototype" };
+const workCount = W.groups.reduce((n, g) => n + g.items.length, 0);
+const workPanel = (g, i) => `<div class="work-panel" role="tabpanel" id="wp-${i}" aria-labelledby="wt-${i}"${i ? " data-off" : ""}>
+<h3 class="work-h">${e(g.name)}</h3>
+<table><thead><tr><th scope="col">Work</th><th scope="col">Built for</th><th scope="col">What it solved</th><th scope="col">Status</th></tr></thead>
+<tbody>${g.items.map(([n, f, w, s, c]) => `<tr><th scope="row">${c ? `<a href="#case-${c}" data-case="${c}">${e(n)}</a>` : e(n)}</th><td class="for">${e(f)}</td><td>${e(w)}</td><td><span class="wst ${s}">${ST[s]}</span></td></tr>`).join("")}</tbody></table>
+</div>`;
 const caseData = Object.fromEntries(Object.entries(C.cases).map(([id, c]) => {
   const l = lineOfCase[id], i = l.stops.indexOf(id);
-  return [id, { ...c, line: l.name, color: COL[l.id], widget: c.widget || "", check: c.check ? CHECKS[c.check] : null, prev: i > 0 ? l.stops[i - 1] : null, next: i >= 0 ? l.stops[i + 1] || null : null }];
+  return [id, { ...c, line: c.lineName || l.name, color: COL[l.id], widget: c.widget || "", check: c.check ? CHECKS[c.check] : null, prev: i > 0 ? l.stops[i - 1] : null, next: i >= 0 ? l.stops[i + 1] || null : null }];
 }));
 
 const html = `<!doctype html>
@@ -228,9 +250,11 @@ ${Object.entries(COL).map(([id, c], i) => `<path d="M0 ${8 + i * 8}H1200" stroke
 </div>
 
 <section class="wrap" id="impact">
-<div class="sec-head"><h2>What changed because of this work</h2>
-<p>These three figures are real results from my work at CarryBee. Only the demos and model tests on this site use synthetic data.</p></div>
-<div class="impact">${C.impact.map((m) => `<article style="--lc:${COL[m.line]}"><p class="num"><span data-count="${m.n}">${m.n}</span>${e(m.suffix)}</p><h3>${e(m.label)}</h3><p>${e(m.text)}</p><a href="#case-${m.case}" data-case="${m.case}" aria-label="How this was done: ${e(m.label)}">How this was done</a></article>`).join("")}</div>
+<div class="sec-head"><h2>${e(R.title)}</h2>
+<p>${e(R.intro)}</p></div>
+<div class="res">${R.themes.map(theme).join("\n")}</div>
+<aside class="breadth"><div><h3>${e(R.breadth.title)}</h3><p>${e(R.breadth.text)} <a href="#projects">See the projects</a></p></div>
+<ul class="tags">${R.breadth.tags.map((t) => `<li>${e(t)}</li>`).join("")}</ul></aside>
 </section>
 
 <div class="dark"><section class="wrap" id="cases">
@@ -239,15 +263,27 @@ ${Object.entries(COL).map(([id, c], i) => `<path d="M0 ${8 + i * 8}H1200" stroke
 <div class="feats">${C.featured.map(featured).join("\n")}</div>
 </section></div>
 
+<section class="wrap" id="work">
+<div class="sec-head"><h2>${e(W.title)}</h2>
+<p>${e(W.intro)}</p></div>
+<div class="work">
+<div class="work-tabs" role="tablist" aria-label="${workCount} pieces of work, grouped by who they were for">${W.groups.map((g, i) => `<button type="button" role="tab" id="wt-${i}" aria-controls="wp-${i}" aria-selected="${i ? "false" : "true"}"${i ? ` tabindex="-1"` : ""}>${e(g.name)} <span>${g.items.length}</span></button>`).join("")}</div>
+${W.groups.map(workPanel).join("\n")}
+</div>
+</section>
+
 <div class="band"><section class="wrap map" id="map">
-<div class="sec-head"><h2>One data foundation supports every team</h2>
-<p>Three source databases feed one shared, checked pipeline. Each line shows what that same data does for management, operations, the commercial team and AI tools. Pick any stop to open its case study.</p></div>
+<div class="sec-head"><h2>${e(P.title)}</h2>
+<p>${e(P.intro)}</p></div>
+<dl class="de-stats">${P.stats.map(([v, t]) => `<div><dt>${e(v)}</dt><dd>${e(t)}</dd></div>`).join("")}</dl>
 ${mapSvg()}
 ${mapList()}
 <p class="map-key">
 <span class="only-wide"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="#33404f" stroke-width="3.5"/></svg>In daily use</span>
 <span class="only-wide"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="#33404f" stroke-width="3.5" stroke-dasharray="3.4 2.6"/></svg>Working prototype</span>
 </p>
+<div class="de-facts">${P.facts.map(([t, d]) => `<div><h3>${e(t)}</h3><p>${e(d)}</p></div>`).join("")}</div>
+<ul class="tags de-stack" aria-label="Tools">${P.stack.map((t) => `<li>${e(t)}</li>`).join("")}</ul>
 </section></div>
 
 <section class="wrap" id="projects">
@@ -260,6 +296,11 @@ ${mapList()}
 
 <div class="band"><section class="wrap" id="leading">
 <div class="sec-head"><h2>How I lead the analytics team</h2></div>
+<div class="flow">
+<h3>${e(M.title)}</h3>
+<ol>${M.steps.map(([t, d]) => `<li><b>${e(t)}</b><span>${e(d)}</span></li>`).join("")}</ol>
+<dl class="flow-roles">${M.roles.map(([t, d]) => `<div><dt>${e(t)}</dt><dd>${e(d)}</dd></div>`).join("")}</dl>
+</div>
 <div class="lead">
 <article class="decision">
 <p class="dec-k">${e(C.decision.kicker)}</p>
