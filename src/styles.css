@@ -188,10 +188,10 @@ section { padding-block: clamp(3rem, 6.5vw, 5.25rem); }
 .map .hub { fill: var(--surface); stroke: var(--c-trunk); stroke-width: 4.5; }
 .map .stop { fill: var(--surface); stroke-width: 4.5; transition: r .12s; }
 .map .stop.proto { stroke-dasharray: 4.2 3.2; }
-.map .n { font-size: 0.9375rem; font-weight: 700; fill: var(--ink); }
-.map .s { font-size: 0.8125rem; font-weight: 500; fill: var(--muted); }
-.map .ln { font-size: 0.84375rem; font-weight: 700; fill: var(--ink); }
-.map .cap { font-size: 0.8125rem; fill: var(--muted); }
+.map .n { font-size: 15px; font-weight: 700; fill: var(--ink); }
+.map .s { font-size: 13px; font-weight: 500; fill: var(--muted); }
+.map .ln { font-size: 13.5px; font-weight: 700; fill: var(--ink); }
+.map .cap { font-size: 13px; fill: var(--muted); }
 .map a { text-decoration: none; cursor: pointer; }
 .map a:hover .stop, .map a:focus-visible .stop { r: 12; }
 .map a:hover .n, .map a:focus-visible .n { text-decoration: underline; }
@@ -415,7 +415,7 @@ dialog#case::backdrop { background: rgba(11,21,38,.55); }
 section#impact { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
 
 /* map: larger labels, the open stop stays marked */
-.map .n { font-size: 1.03125rem; } .map .s { font-size: 0.875rem; } .map .ln { font-size: 0.90625rem; } .map .cap { font-size: 0.875rem; }
+.map .n { font-size: 16.5px; } .map .s { font-size: 14px; } .map .ln { font-size: 14.5px; } .map .cap { font-size: 14px; }
 .map .st.on .stop { r: 12; fill: var(--ink); }
 
 /* projects: one flagship, five compact, recordings under the visitor's control */
