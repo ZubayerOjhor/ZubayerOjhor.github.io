@@ -153,9 +153,16 @@
 
   function niceMax(v) { var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
 
-  function draw(series) {
-    var small = chart.clientWidth < 430;
-    var M = MEAS[S.m], W = small ? 350 : 560, H = small ? 215 : 168, L = small ? 40 : 44, R = 8, T = 10, B = small ? 28 : 24, pw = W - L - R, ph = H - T - B;
+  // The chart is drawn at the size of its box: one unit is one pixel, so labels keep their set size and the
+  // number of bars, their width and the date labels all follow the width. still = redraw without the entrance animation.
+  var lastSeries = null;
+  function draw(series, still) {
+    lastSeries = series;
+    chart.classList.toggle("still", !!still);
+    var fs = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+    var cw = Math.max(200, Math.round(chart.clientWidth || 560)), small = cw < 430;
+    var M = MEAS[S.m], W = cw, H = small ? Math.round(215 * fs) : Math.round(Math.max(168 * fs, Math.min(300 * fs, cw * 0.3))),
+      L = Math.round((small ? 40 : 44) * fs), R = 8, T = 10, B = Math.round((small ? 28 : 24) * fs), pw = W - L - R, ph = H - T - B;
     title.textContent = M.name + ", by day";
     var vals = series.map(function (r) { return r[S.m]; }), lo = 0, hi;
     var step;
@@ -173,20 +180,22 @@
     for (var v = lo; v <= hi + 1e-9; v += step) {
       var gy = y(v);
       s.appendChild(svg("line", { class: "grid", x1: L, x2: W - R, y1: gy, y2: gy }));
-      var t = svg("text", { class: "axis", x: L - 8, y: gy + 4, "text-anchor": "end" });
+      var t = svg("text", { class: "axis", x: L - 8, y: gy + 4 * fs, "text-anchor": "end" });
       t.textContent = M.unit ? v.toFixed(0) + "%" : v >= 1000 ? +(v / 1000).toFixed(1) + "k" : String(+v.toFixed(0));
       s.appendChild(t);
     }
-    var every = small ? (series.length > 16 ? 10 : 4) : (series.length > 16 ? 5 : 2);
+    // date labels: as many as fit without touching
+    var need = Math.ceil((small ? 58 : 52) * fs / band), every = 14;
+    [1, 2, 5, 7, 10].some(function (n) { if (n >= need) { every = n; return true; } return false; });
     series.forEach(function (r, i) {
       if ((series.length - 1 - i) % every) return;
-      var t = svg("text", { class: "axis", x: x(i), y: H - 6, "text-anchor": "middle" });
+      var t = svg("text", { class: "axis", x: x(i), y: H - 6 * fs, "text-anchor": "middle" });
       t.textContent = df.format(new Date(r.d * DAY)); s.appendChild(t);
     });
     var avg = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
     var marks = [], cross = null, dot = null;
     if (M.kind === "bar") {
-      var bw = Math.min(24, band - 2);
+      var bw = Math.max(2, Math.min(34 * fs, band * 0.66));
       series.forEach(function (r, i) {
         var top = y(r[S.m]), h = T + ph - top, rr = Math.min(4, bw / 2, h);
         var bx = x(i) - bw / 2, by = T + ph;
@@ -230,6 +239,15 @@
   }
 
   render();
-  var rt, lastW = chart.clientWidth;
-  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (chart.clientWidth !== lastW) { lastW = chart.clientWidth; render(); } }, 150); });
+  // redraw when the chart's own box changes size (window resize, rotation, zoom), once per frame, keeping the selection
+  var lastW = chart.clientWidth, frame = 0;
+  function onSize() {
+    if (frame) return;
+    frame = requestAnimationFrame(function () {
+      frame = 0;
+      var w = chart.clientWidth;
+      if (w && Math.abs(w - lastW) >= 1 && lastSeries) { lastW = w; tip.classList.remove("show"); draw(lastSeries, true); }
+    });
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(onSize).observe(chart); else window.addEventListener("resize", onSize);
 })();
